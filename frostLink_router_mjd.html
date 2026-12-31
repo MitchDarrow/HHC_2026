@@ -66,55 +66,42 @@ planted password, the security analyst captured UDP traffic on the
 FrostLink Protocol (FLNK) port and decrypted it offline using an
 AES-256-CBC key found unprotected on disk, recovering a broadcast beacon
 message containing the flag frostlink{c0ld_w4r_in_the_c10uds}.</p>
-<table>
-<colgroup>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-</colgroup>
-<thead>
-<tr class="header">
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Dumped firmware directly from the SPI flash chip using a SOIC-8 clip
 and CH341A programmer</td>
 <td>Collection</td>
 <td>T1591.004</td>
 <td>Gather Victim Org Information: Identify Roles (hardware/firmware
 reconnaissance via physical dump)</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Modified firmware filesystem contents and recomputed length/CRC32 to
 pass the router's integrity check with no signature verification</td>
 <td>Persistence / Defense Evasion</td>
 <td>T1542.001</td>
 <td>Pre-OS Boot: System Firmware</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Uploaded the forged firmware image through the device's HTTP
 firmware portal, re-flashing the router with no re-authentication</td>
 <td>Initial Access</td>
 <td>T1195.003</td>
 <td>Supply Chain Compromise: Compromise Hardware Supply Chain</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Captured and decrypted the router's AES-256-CBC-encrypted wireless
 uplink traffic using a key recovered from the filesystem</td>
 <td>Collection</td>
 <td>T1040</td>
 <td>Network Sniffing</td>
-</tr>
-</tbody>
-</table>
-
-
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>

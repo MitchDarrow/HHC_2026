@@ -67,41 +67,30 @@ auto-build event, to forge and submit a validly signed,
 legitimately-timed completion result for the pyramid's hardest (ninth)
 layer. Both the rogue AI and the pyramid were subdued, satisfying the
 Holiday Portal objective.</p>
-<table>
-<colgroup>
-<col style="width: 27%"/>
-<col style="width: 20%"/>
-<col style="width: 25%"/>
-<col style="width: 27%"/>
-</colgroup>
-<thead>
-<tr class="header">
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Recovered the pyramid game's embedded HMAC result-signing key from a
 publicly served JavaScript source map</td>
 <td>Credential Access</td>
 <td>T1552.001</td>
 <td>Unsecured Credentials: Credentials In Files</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Used the recovered key to forge a correctly signed, boundary-timed
 result payload and submitted it directly to the server's results
 API</td>
 <td>Impact</td>
 <td>T1565.002</td>
 <td>Data Manipulation: Transmitted Data Manipulation</td>
-</tr>
-</tbody>
-</table>
-
-
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
