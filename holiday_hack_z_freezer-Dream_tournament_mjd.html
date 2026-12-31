@@ -81,23 +81,23 @@ resources needed to win the final fight and complete the tournament.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Located and extracted the HMAC-SHA256 signing key hardcoded in the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Located and extracted the HMAC-SHA256 signing key hardcoded in the
 unencrypted save_file_manager.gd game script.</td>
-<td>Credential Access</td>
-<td>T1552.001</td>
-<td>Unsecured Credentials: Credentials In Files</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1552.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Unsecured Credentials: Credentials In Files</td>
 </tr><tr class="even">
-<td>Decoded, edited, and re-signed the base64/zlib-encoded save file to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Decoded, edited, and re-signed the base64/zlib-encoded save file to
 set fighter health, energy, and ability flags beyond what legitimate
 play would produce, then had the client load it as authentic.</td>
-<td>Impact</td>
-<td>T1565.001</td>
-<td>Data Manipulation: Stored Data Manipulation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Impact</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1565.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data Manipulation: Stored Data Manipulation</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -191,15 +191,15 @@ patch.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Python 3 (with the standard base64, zlib, hmac, hashlib, and json
+<td style="line-height:1.4;padding:0.75rem 1rem;">Python 3 (with the standard base64, zlib, hmac, hashlib, and json
 modules)</td>
-<td>3.15.3</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">3.15.3</td>
 </tr><tr class="even">
-<td>Web browser developer tools (Network tab)</td>
-<td>Google Chrome 159 (Stable channel)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Web browser developer tools (Network tab)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome 159 (Stable channel)</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

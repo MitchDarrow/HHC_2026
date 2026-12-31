@@ -69,35 +69,35 @@ validation and completing the objective.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Used browser developer tools to inspect in-memory game state and
+<td style="line-height:1.4;padding:0.75rem 1rem;">Used browser developer tools to inspect in-memory game state and
 network traffic.</td>
-<td>Discovery</td>
-<td>T1217 / T1082 (browser-based discovery)</td>
-<td>Software Discovery (analogous browser/client inspection)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1217 / T1082 (browser-based discovery)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Software Discovery (analogous browser/client inspection)</td>
 </tr><tr class="even">
-<td>Read the game's beatmap and timing logic directly from client-side
+<td style="line-height:1.4;padding:0.75rem 1rem;">Read the game's beatmap and timing logic directly from client-side
 JavaScript to understand the scoring model.</td>
-<td>Discovery</td>
-<td>T1592.002</td>
-<td>Gather Victim Host Information: Software</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1592.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Gather Victim Host Information: Software</td>
 </tr><tr class="odd">
-<td>Injected a console script that generated synthetic keyboard events
+<td style="line-height:1.4;padding:0.75rem 1rem;">Injected a console script that generated synthetic keyboard events
 to auto-play the song faster and more precisely than a human could.</td>
-<td>Defense Evasion</td>
-<td>T1562.001</td>
-<td>Impair Defenses: Disable or Modify Tools (client-side
+<td style="line-height:1.4;padding:0.75rem 1rem;">Defense Evasion</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1562.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Impair Defenses: Disable or Modify Tools (client-side
 anti-cheat/anti-automation logic)</td>
 </tr><tr class="even">
-<td>Deliberately varied timing and skipped a small percentage of notes
+<td style="line-height:1.4;padding:0.75rem 1rem;">Deliberately varied timing and skipped a small percentage of notes
 so automated input would not trigger anti-cheat anomaly checks.</td>
-<td>Defense Evasion</td>
-<td>T1070 (conceptually analogous)</td>
-<td>Indicator Removal (masking automated behavior to blend with
+<td style="line-height:1.4;padding:0.75rem 1rem;">Defense Evasion</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1070 (conceptually analogous)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Indicator Removal (masking automated behavior to blend with
 legitimate activity)</td>
 </tr></tbody></table>
 
@@ -114,51 +114,51 @@ without risking a failed run on the hard chart.</p>
 
 <thead>
 <tr class="header">
-<th><strong>Question / Screenshot</strong></th>
-<th><strong>Answer / Observation</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Question / Screenshot</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Answer / Observation</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>What did the objective screen show (Figure 1)?</td>
-<td>The objective description stated that Noel Boetie on the Castle
+<td style="line-height:1.4;padding:0.75rem 1rem;">What did the objective screen show (Figure 1)?</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">The objective description stated that Noel Boetie on the Castle
 Approach needed the Holiday Hack Hero finale cleared before the
 festival, and specifically noted that "the hardest song is charted
 faster than any elf can play," signaling that the hard chart was not
 meant to be beaten by manual play.</td>
 </tr>
 <tr class="even">
-<td>What appeared when the challenge first loaded (shown in the header
+<td style="line-height:1.4;padding:0.75rem 1rem;">What appeared when the challenge first loaded (shown in the header
 image above)?</td>
-<td>A Guitar Hero-style rhythm game titled "Holiday Hack Hero" loaded
+<td style="line-height:1.4;padding:0.75rem 1rem;">A Guitar Hero-style rhythm game titled "Holiday Hack Hero" loaded
 with a Start button, confirming the challenge was a browser-based
 music/rhythm game rather than a traditional web exploitation
 target.</td>
 </tr>
 <tr class="odd">
-<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure2.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure2.jpg"/></p>
 <p><em>Figure 2. Developer Tools Network panel listing the start-song,
 repeated submit-score, and complete-challenge requests, with the
 submit-score payload expanded.</em></p></td>
-<td>Playing on Easy mode with Developer Tools open revealed a start-song
+<td style="line-height:1.4;padding:0.75rem 1rem;">Playing on Easy mode with Developer Tools open revealed a start-song
 request, followed by many submit-score calls sent throughout the run,
 and a final complete-challenge request. The expanded payload exposed
 session_id, song, accuracy, a hits breakdown (perfect/great/good/miss),
 is_passing, max_combo, score, and total_notes.</td>
 </tr>
 <tr class="even">
-<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure3.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure3.jpg"/></p>
 <p><em>Figure 3. A closer view of the submit-score request payload,
 showing the exact fields the backend used to grade the
 run.</em></p></td>
-<td>This closer look at the payload confirmed that every scoring field
+<td style="line-height:1.4;padding:0.75rem 1rem;">This closer look at the payload confirmed that every scoring field
 the backend relied on, including accuracy, hit counts, is_passing,
 score, and total_notes, was visible in plain text in the request the
 client sent, with nothing hidden or obfuscated.</td>
 </tr>
 <tr class="odd">
-<td>How was the game's internal scoring logic analyzed?</td>
-<td>Reviewing the client-side JavaScript showed that the hard beatmap
+<td style="line-height:1.4;padding:0.75rem 1rem;">How was the game's internal scoring logic analyzed?</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reviewing the client-side JavaScript showed that the hard beatmap
 was stored as an array of [note timestamp, lane] pairs, that lanes
 mapped to the keys A/S/D/F/G and Space, and that the game computed
 elapsed time as this.time.now - gameState.startTime, compared it to each
@@ -167,8 +167,8 @@ overall accuracy of at least 95% (requiredAccuracy: 95) before isPassing
 became true and the client called API.complete().</td>
 </tr>
 <tr class="even">
-<td>How was the hard chart cleared?</td>
-<td>Rather than editing gameState.hits.miss after the fact, which risked
+<td style="line-height:1.4;padding:0.75rem 1rem;">How was the hard chart cleared?</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Rather than editing gameState.hits.miss after the fact, which risked
 producing score telemetry inconsistent with the periodic updates already
 sent to the backend, a console script was written that read the real
 beatmap directly from scene.currentBeatmap.notes, scheduled a
@@ -184,10 +184,10 @@ pipeline so the periodic score updates it sent were produced the same
 way a genuine run would produce them.</td>
 </tr>
 <tr class="odd">
-<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure4.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure4.jpg"/></p>
 <p><em>Figure 4. Challenge-complete screen for "Winter Oveland - But
 Harder" after the automated run.</em></p></td>
-<td>The automated run finished with 336 Perfect, 54 Great, 0 Good, and
+<td style="line-height:1.4;padding:0.75rem 1rem;">The automated run finished with 336 Perfect, 54 Great, 0 Good, and
 12 Miss hits for 97.0% accuracy and a max combo of 51, scoring 40,250
 points and exceeding the 95% accuracy requirement. The game displayed an
 "S" grade and a "CHALLENGE COMPLETE!" banner, confirming the objective
@@ -225,14 +225,14 @@ until independently verified on the server.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Browser Developer Tools (Network panel)</td>
-<td>Google Chrome 159 (DevTools)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Browser Developer Tools (Network panel)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome 159 (DevTools)</td>
 </tr><tr class="even">
-<td>Browser Developer Tools (JavaScript Console)</td>
-<td>Google Chrome 159 (DevTools)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Browser Developer Tools (JavaScript Console)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome 159 (DevTools)</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

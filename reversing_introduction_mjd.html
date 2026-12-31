@@ -37,7 +37,7 @@
 <tr>
 <th>
 <p>Objective: Reversing Introduction</p>
-<p>Difficulty Level: 2/5</p>
+<p>Difficulty Level: 1/5</p>
 <p>Poinsettia McMittens in the Grand Gallery is guarding a diagnostic
 program the dig crew pulled off a console. Find out what it's really
 checking, and what it's hiding.</p>
@@ -70,22 +70,22 @@ console's diagnostic program was hiding.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Examined embedded compiler/toolchain banner strings in the binary to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Examined embedded compiler/toolchain banner strings in the binary to
 fingerprint the build environment</td>
-<td>Reconnaissance</td>
-<td>T1592.002</td>
-<td>Gather Victim Host Information: Software</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reconnaissance</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1592.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Gather Victim Host Information: Software</td>
 </tr><tr class="even">
-<td>Statically decompiled the program to locate an unbounded strcpy()
+<td style="line-height:1.4;padding:0.75rem 1rem;">Statically decompiled the program to locate an unbounded strcpy()
 call and identify an exploitable stack buffer overflow</td>
-<td>Resource Development</td>
-<td>T1587.004</td>
-<td>Develop Capabilities: Exploits</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Resource Development</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1587.004</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Develop Capabilities: Exploits</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -141,56 +141,56 @@ unbounded strcpy() call between them.</p>
 
 <thead>
 <tr class="header">
-<th><strong>Step / Question</strong></th>
-<th><strong>Answer</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Step / Question</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Answer</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Step 1 - Program Purpose: Use the Strings tab to determine what
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 1 - Program Purpose: Use the Strings tab to determine what
 system the program was compiled for.</td>
-<td>GCC: (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">GCC: (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0</td>
 </tr>
 <tr class="even">
-<td>Step 2 - Entry Point: In the decompiled main() function, which
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 2 - Entry Point: In the decompiled main() function, which
 function processes the user's menu choice?</td>
-<td>func_choice</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">func_choice</td>
 </tr>
 <tr class="odd">
-<td>Step 3 - Control Flow: Decompile func_choice and its helper
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 3 - Control Flow: Decompile func_choice and its helper
 function. What mathematical operation is performed on the input?</td>
-<td>param_1 % 0x2a (modulo 42)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">param_1 % 0x2a (modulo 42)</td>
 </tr>
 <tr class="even">
-<td>Step 4 - Secret Number: What value does the program check the result
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 4 - Secret Number: What value does the program check the result
 against to grant access to the debug menu?</td>
-<td>42 (0x2a); input % 42 == 0 only when input is a multiple of 42, and
+<td style="line-height:1.4;padding:0.75rem 1rem;">42 (0x2a); input % 42 == 0 only when input is a multiple of 42, and
 42 % 42 = 0</td>
 </tr>
 <tr class="odd">
-<td>Step 5 - Debug Path: What function is called when the math operation
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 5 - Debug Path: What function is called when the math operation
 returns 0?</td>
-<td>func_debug</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">func_debug</td>
 </tr>
 <tr class="even">
-<td>Step 6 - Vulnerable Function: In func_debug, what function is called
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 6 - Vulnerable Function: In func_debug, what function is called
 when menu option 2 ("Block Verification") is selected?</td>
-<td>func_block_verification</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">func_block_verification</td>
 </tr>
 <tr class="odd">
-<td>Step 7 - Buffer Sizes: func_block_verification declares two
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 7 - Buffer Sizes: func_block_verification declares two
 character buffers. What is the size of the largest one?</td>
-<td>512 bytes (local_28c, filled via fgets)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">512 bytes (local_28c, filled via fgets)</td>
 </tr>
 <tr class="even">
-<td>Step 8 - Unsafe Function: Which string-handling function copies data
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 8 - Unsafe Function: Which string-handling function copies data
 without bounds checking, causing the overflow?</td>
-<td>strcpy</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">strcpy</td>
 </tr>
 <tr class="odd">
-<td>Step 9 - The Vulnerability: strcpy() copies from the larger buffer
+<td style="line-height:1.4;padding:0.75rem 1rem;">Step 9 - The Vulnerability: strcpy() copies from the larger buffer
 into a smaller one. What is the size of the destination buffer?</td>
-<td>132 bytes (local_8c)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">132 bytes (local_8c)</td>
 </tr>
 </tbody>
 </table>
@@ -226,12 +226,12 @@ or contained rather than silently exploitable.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Ghidra (web-based decompiler/analysis interface provided in-browser
+<td style="line-height:1.4;padding:0.75rem 1rem;">Ghidra (web-based decompiler/analysis interface provided in-browser
 for the challenge)</td>
-<td>12.1.4</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">12.1.4</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

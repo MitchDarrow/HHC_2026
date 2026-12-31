@@ -71,30 +71,30 @@ completion.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Reviewed the production JavaScript bundle's source map to recover
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reviewed the production JavaScript bundle's source map to recover
 the unobfuscated game script, including the client-embedded HMAC signing
 key.</td>
-<td>Credential Access</td>
-<td>T1552.001</td>
-<td>Unsecured Credentials: Credentials In Files</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1552.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Unsecured Credentials: Credentials In Files</td>
 </tr><tr class="header">
-<td>Invoked the game's internal pyramid-speedrun event handler from the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Invoked the game's internal pyramid-speedrun event handler from the
 browser console to auto-assemble a 9-level pyramid instantly.</td>
-<td>Execution</td>
-<td>T1059.007</td>
-<td>Command and Scripting Interpreter: JavaScript</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Execution</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1059.007</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Command and Scripting Interpreter: JavaScript</td>
 </tr><tr class="odd">
-<td>Computed a validly signed level-result payload using the recovered
+<td style="line-height:1.4;padding:0.75rem 1rem;">Computed a validly signed level-result payload using the recovered
 key and a calculated elapsed time one millisecond under the timer's
 maximum, then submitted it directly to the results API.</td>
-<td>Credential Access</td>
-<td>T1606</td>
-<td>Forge Web Credentials</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1606</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Forge Web Credentials</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -236,11 +236,11 @@ supplied and authenticated entirely by the browser.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Google Chrome DevTools (Sources panel, Console)</td>
-<td>159.0.8154.112 (Chrome Stable)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome DevTools (Sources panel, Console)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">159.0.8154.112 (Chrome Stable)</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

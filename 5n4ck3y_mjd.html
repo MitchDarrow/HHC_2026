@@ -68,24 +68,24 @@ complete the challenge.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Submitted crafted JSON to the maintenance console's POST /api/config
+<td style="line-height:1.4;padding:0.75rem 1rem;">Submitted crafted JSON to the maintenance console's POST /api/config
 endpoint of a public-facing web application to manipulate its live
 configuration object</td>
-<td>Initial Access</td>
-<td>T1190</td>
-<td>Exploit Public-Facing Application</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1190</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploit Public-Facing Application</td>
 </tr><tr class="even">
-<td>Used a __proto__ payload to pollute Object.prototype, causing the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Used a __proto__ payload to pollute Object.prototype, causing the
 guest session to inherit an isAdmin flag it never possessed and bypass
 an admin-only authorization check</td>
-<td>Privilege Escalation</td>
-<td>T1068</td>
-<td>Exploitation for Privilege Escalation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Privilege Escalation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1068</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploitation for Privilege Escalation</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -106,32 +106,32 @@ reconnaissance steps, which were largely screenshot-driven.</p>
 
 <thead>
 <tr class="header">
-<th><strong>Question</strong></th>
-<th><strong>Answer</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Question</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Answer</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>What code was printed on the crumpled vend ticket found near
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>What code was printed on the crumpled vend ticket found near
 the machine?</strong></td>
-<td>1337, scrawled in blue marker across a ticket reading “5N4CK3Y VEND
+<td style="line-height:1.4;padding:0.75rem 1rem;">1337, scrawled in blue marker across a ticket reading “5N4CK3Y VEND
 TICKET: ADMIT ONE, ONE (1) FREE VEND.”</td>
 </tr>
 <tr class="even">
-<td><strong>What happened when 1337 was entered on the vending machine
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>What happened when 1337 was entered on the vending machine
 keypad?</strong></td>
-<td>The machine's panel displayed “ACCESS GRANTED.”</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">The machine's panel displayed “ACCESS GRANTED.”</td>
 </tr>
 <tr class="odd">
-<td><strong>What did the machine's red indicator light reveal when
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>What did the machine's red indicator light reveal when
 examined?</strong></td>
-<td>The light blinked a pattern that, together with the page source, was
+<td style="line-height:1.4;padding:0.75rem 1rem;">The light blinked a pattern that, together with the page source, was
 confirmed to be Morse code.</td>
 </tr>
 <tr class="even">
-<td><strong>What did decoding the Morse code / inspecting the page's
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>What did decoding the Morse code / inspecting the page's
 machine.flag value yield?</strong></td>
-<td>The username y0ur4h4ck3rh4rry, which was used to log into the
+<td style="line-height:1.4;padding:0.75rem 1rem;">The username y0ur4h4ck3rh4rry, which was used to log into the
 SN4CK3Y Maintenance Console.</td>
 </tr>
 </tbody>
@@ -202,11 +202,11 @@ on a value that could have been inherited from a polluted prototype.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Web browser developer tools</td>
-<td>Google Chrome 159.0.8154.112</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Web browser developer tools</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome 159.0.8154.112</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

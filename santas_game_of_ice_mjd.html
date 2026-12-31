@@ -76,39 +76,39 @@ completing the objective.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Deobfuscated and analyzed the Toyshop client's
+<td style="line-height:1.4;padding:0.75rem 1rem;">Deobfuscated and analyzed the Toyshop client's
 string-array-obfuscated JavaScript bundle to enumerate API endpoints,
 server error codes, and the qualify/official-record token flow.</td>
-<td>Reconnaissance</td>
-<td>T1592.002</td>
-<td>Gather Victim Host Information: Software</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reconnaissance</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1592.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Gather Victim Host Information: Software</td>
 </tr><tr class="even">
-<td>Used Chrome DevTools Network request blocking to intercept the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Used Chrome DevTools Network request blocking to intercept the
 client's automatic proof-redemption call, capturing a valid, unconsumed
 signed grade proof issued for a Gold-eligible attempt.</td>
-<td>Collection</td>
-<td>T1119</td>
-<td>Automated Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1119</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Automated Collection</td>
 </tr><tr class="odd">
-<td>Replayed the captured Gold proof via a crafted fetch request against
+<td style="line-height:1.4;padding:0.75rem 1rem;">Replayed the captured Gold proof via a crafted fetch request against
 a different (Silver-only) attempt's /official-record endpoint,
 exploiting the application's failure to bind the proof to its issuing
 attempt.</td>
-<td>Initial Access</td>
-<td>T1190</td>
-<td>Exploit Public-Facing Application</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1190</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploit Public-Facing Application</td>
 </tr><tr class="even">
-<td>Caused the server to accept the mismatched proof and persist a
+<td style="line-height:1.4;padding:0.75rem 1rem;">Caused the server to accept the mismatched proof and persist a
 falsified Gold grade into the permanent Official Record for an attempt
 that had only earned Silver.</td>
-<td>Impact</td>
-<td>T1565.001</td>
-<td>Data Manipulation: Stored Data Manipulation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Impact</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1565.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data Manipulation: Stored Data Manipulation</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -279,12 +279,12 @@ forged record had already been persisted rather than before.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Google Chrome DevTools (Elements, Console, Network panel, request
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome DevTools (Elements, Console, Network panel, request
 blocking)</td>
-<td>159.0.8154.112 (Chrome Stable)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">159.0.8154.112 (Chrome Stable)</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

@@ -71,16 +71,16 @@ the objective.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Sort cloud responsibilities between customer and CSP across IaaS,
+<td style="line-height:1.4;padding:0.75rem 1rem;">Sort cloud responsibilities between customer and CSP across IaaS,
 PaaS, and SaaS deployment models</td>
-<td>N/A</td>
-<td>N/A</td>
-<td>N/A: knowledge/sorting puzzle, no adversarial technique</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A: knowledge/sorting puzzle, no adversarial technique</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -100,85 +100,85 @@ confirmation screens.</p>
 
 <thead>
 <tr class="header">
-<th><strong>Question (Item to Sort)</strong></th>
-<th><strong>Answer (Correct Responsibility)</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Question (Item to Sort)</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Answer (Correct Responsibility)</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Data classification and deciding where data lives</td>
-<td>Customer. Correct in every deployment model: the customer always
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data classification and deciding where data lives</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Correct in every deployment model: the customer always
 owns data classification decisions.</td>
 </tr>
 <tr class="even">
-<td>OS/runtime patching</td>
-<td>Customer in the deployment model presented (IaaS): the customer is
+<td style="line-height:1.4;padding:0.75rem 1rem;">OS/runtime patching</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer in the deployment model presented (IaaS): the customer is
 responsible for patching the operating system and runtime.</td>
 </tr>
 <tr class="odd">
-<td>Application-layer security (e.g., SQL injection prevention)</td>
-<td>Customer. Application-layer security is the customer's
+<td style="line-height:1.4;padding:0.75rem 1rem;">Application-layer security (e.g., SQL injection prevention)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Application-layer security is the customer's
 responsibility under both IaaS and PaaS.</td>
 </tr>
 <tr class="even">
-<td>Configuring authentication policies such as multi-factor
+<td style="line-height:1.4;padding:0.75rem 1rem;">Configuring authentication policies such as multi-factor
 authentication (MFA)</td>
-<td>Customer. The CSP provides the MFA capability, but enabling and
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. The CSP provides the MFA capability, but enabling and
 configuring it is always the customer's job.</td>
 </tr>
 <tr class="odd">
-<td>Physical security of data centers</td>
-<td>CSP. Physical security of the data center facility is 100% the cloud
+<td style="line-height:1.4;padding:0.75rem 1rem;">Physical security of data centers</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">CSP. Physical security of the data center facility is 100% the cloud
 service provider's responsibility in every model.</td>
 </tr>
 <tr class="even">
-<td>Data encryption configuration</td>
-<td>Customer. Configuring encryption for data is the customer's
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data encryption configuration</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Configuring encryption for data is the customer's
 responsibility under IaaS and PaaS.</td>
 </tr>
 <tr class="odd">
-<td>Network-level DDoS (distributed denial-of-service) mitigation</td>
-<td>CSP. The cloud service provider mitigates DDoS attacks at the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Network-level DDoS (distributed denial-of-service) mitigation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">CSP. The cloud service provider mitigates DDoS attacks at the
 infrastructure layer.</td>
 </tr>
 <tr class="even">
-<td>Identity and Access Management (IAM) configuration</td>
-<td>Customer. The CSP supplies the IAM tooling, but configuring it is
+<td style="line-height:1.4;padding:0.75rem 1rem;">Identity and Access Management (IAM) configuration</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. The CSP supplies the IAM tooling, but configuring it is
 always the customer's responsibility.</td>
 </tr>
 <tr class="odd">
-<td>Data and access configuration</td>
-<td>Customer. Data and access configuration is always the customer's
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data and access configuration</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Data and access configuration is always the customer's
 responsibility, regardless of deployment model.</td>
 </tr>
 <tr class="even">
-<td>Network egress rules and data protection</td>
-<td>Customer. Egress rules and data protection fall to the customer
+<td style="line-height:1.4;padding:0.75rem 1rem;">Network egress rules and data protection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Egress rules and data protection fall to the customer
 under IaaS and PaaS.</td>
 </tr>
 <tr class="odd">
-<td>Enabling and configuring audit logging</td>
-<td>Customer. Turning on and configuring audit logging is always the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Enabling and configuring audit logging</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Turning on and configuring audit logging is always the
 customer's responsibility.</td>
 </tr>
 <tr class="even">
-<td>Container runtime management</td>
-<td>Customer under IaaS; the CSP manages the runtime under PaaS/SaaS. In
+<td style="line-height:1.4;padding:0.75rem 1rem;">Container runtime management</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer under IaaS; the CSP manages the runtime under PaaS/SaaS. In
 this round's IaaS context, the customer was responsible.</td>
 </tr>
 <tr class="odd">
-<td>OS patching responsibility by deployment model</td>
-<td>Customer under IaaS (the customer owns the OS layer); the CSP
+<td style="line-height:1.4;padding:0.75rem 1rem;">OS patching responsibility by deployment model</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer under IaaS (the customer owns the OS layer); the CSP
 handles OS patching under PaaS/SaaS.</td>
 </tr>
 <tr class="even">
-<td>Compliance and governance over data and operations</td>
-<td>Customer. Compliance and governance responsibility always remains
+<td style="line-height:1.4;padding:0.75rem 1rem;">Compliance and governance over data and operations</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. Compliance and governance responsibility always remains
 with the customer.</td>
 </tr>
 <tr class="odd">
-<td>Endpoint security and client-side device management</td>
-<td>Customer. The CSP does not manage employee endpoint devices, so this
+<td style="line-height:1.4;padding:0.75rem 1rem;">Endpoint security and client-side device management</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Customer. The CSP does not manage employee endpoint devices, so this
 responsibility always sits with the customer.</td>
 </tr>
 </tbody>
@@ -230,11 +230,11 @@ its own data, identities, and access configuration.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Web browser (Google Chrome)</td>
-<td>159.0.8154.112</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Web browser (Google Chrome)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">159.0.8154.112</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

@@ -72,35 +72,35 @@ message containing the flag frostlink{c0ld_w4r_in_the_c10uds}.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Dumped firmware directly from the SPI flash chip using a SOIC-8 clip
+<td style="line-height:1.4;padding:0.75rem 1rem;">Dumped firmware directly from the SPI flash chip using a SOIC-8 clip
 and CH341A programmer</td>
-<td>Collection</td>
-<td>T1591.004</td>
-<td>Gather Victim Org Information: Identify Roles (hardware/firmware
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1591.004</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Gather Victim Org Information: Identify Roles (hardware/firmware
 reconnaissance via physical dump)</td>
 </tr><tr class="even">
-<td>Modified firmware filesystem contents and recomputed length/CRC32 to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Modified firmware filesystem contents and recomputed length/CRC32 to
 pass the router's integrity check with no signature verification</td>
-<td>Persistence / Defense Evasion</td>
-<td>T1542.001</td>
-<td>Pre-OS Boot: System Firmware</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Persistence / Defense Evasion</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1542.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Pre-OS Boot: System Firmware</td>
 </tr><tr class="odd">
-<td>Uploaded the forged firmware image through the device's HTTP
+<td style="line-height:1.4;padding:0.75rem 1rem;">Uploaded the forged firmware image through the device's HTTP
 firmware portal, re-flashing the router with no re-authentication</td>
-<td>Initial Access</td>
-<td>T1195.003</td>
-<td>Supply Chain Compromise: Compromise Hardware Supply Chain</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1195.003</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Supply Chain Compromise: Compromise Hardware Supply Chain</td>
 </tr><tr class="even">
-<td>Captured and decrypted the router's AES-256-CBC-encrypted wireless
+<td style="line-height:1.4;padding:0.75rem 1rem;">Captured and decrypted the router's AES-256-CBC-encrypted wireless
 uplink traffic using a key recovered from the filesystem</td>
-<td>Collection</td>
-<td>T1040</td>
-<td>Network Sniffing</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1040</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Network Sniffing</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -237,42 +237,42 @@ chain.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>CH341A SPI flash programmer + SOIC-8 clip</td>
-<td>N/A (hardware)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">CH341A SPI flash programmer + SOIC-8 clip</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A (hardware)</td>
 </tr><tr class="even">
-<td>flashrom</td>
-<td>1.8</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">flashrom</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">1.8</td>
 </tr><tr class="odd">
-<td>binwalk</td>
-<td>3.1.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">binwalk</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">3.1.0</td>
 </tr><tr class="even">
-<td>unsquashfs / mksquashfs (squashfs-tools)</td>
-<td>4.7.5</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">unsquashfs / mksquashfs (squashfs-tools)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">4.7.5</td>
 </tr><tr class="odd">
-<td>strings</td>
-<td>2.47 (GNU Binutils)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">strings</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">2.47 (GNU Binutils)</td>
 </tr><tr class="even">
-<td>Ghidra</td>
-<td>12.1.4</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Ghidra</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">12.1.4</td>
 </tr><tr class="odd">
-<td>Python (zlib/struct for CRC32 header recomputation;
+<td style="line-height:1.4;padding:0.75rem 1rem;">Python (zlib/struct for CRC32 header recomputation;
 frostlink_proto.py for FLNK decoding)</td>
-<td>3.15.3</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">3.15.3</td>
 </tr><tr class="even">
-<td>OpenSSL (openssl passwd -1)</td>
-<td>4.0.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">OpenSSL (openssl passwd -1)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">4.0.0</td>
 </tr><tr class="odd">
-<td>tcpdump</td>
-<td>4.99.7</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">tcpdump</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">4.99.7</td>
 </tr><tr class="even">
-<td>Dropbear SSH client</td>
-<td>2026.95</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Dropbear SSH client</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">2026.95</td>
 </tr><tr class="odd">
-<td>nmap</td>
-<td>7.993</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">nmap</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">7.993</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

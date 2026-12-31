@@ -77,53 +77,53 @@ flag.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>Technique ID</strong></th>
-<th><strong>Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Enumerated internal hosts and printer services across the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Enumerated internal hosts and printer services across the
 10.10.1.0/24 segment with nmap after pivoting through the compromised
 host</td>
-<td>Discovery</td>
-<td>T1046</td>
-<td>Network Service Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1046</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Network Service Discovery</td>
 </tr><tr class="even">
-<td>Authenticated to the Yuleprint FrostJet MFP 5200 web console using
+<td style="line-height:1.4;padding:0.75rem 1rem;">Authenticated to the Yuleprint FrostJet MFP 5200 web console using
 unchanged default credentials (admin/admin)</td>
-<td>Initial Access</td>
-<td>T1078.001</td>
-<td>Valid Accounts: Default Accounts</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1078.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Valid Accounts: Default Accounts</td>
 </tr><tr class="odd">
-<td>Reviewed the printer's job log to identify employee usernames,
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reviewed the printer's job log to identify employee usernames,
 departments, and sensitive document titles for targeting</td>
-<td>Collection</td>
-<td>T1213</td>
-<td>Data from Information Repositories</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1213</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data from Information Repositories</td>
 </tr><tr class="even">
-<td>Generated a forged certificate containing a QR code pointing to a
+<td style="line-height:1.4;padding:0.75rem 1rem;">Generated a forged certificate containing a QR code pointing to a
 fake Snowsoft sign-in page, to be scanned by an employee</td>
-<td>Initial Access</td>
-<td>T1566.002</td>
-<td>Phishing: Spearphishing Link</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1566.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Phishing: Spearphishing Link</td>
 </tr><tr class="odd">
-<td>Stripped the http:// scheme from the phishing QR-code URL to evade
+<td style="line-height:1.4;padding:0.75rem 1rem;">Stripped the http:// scheme from the phishing QR-code URL to evade
 Frost Tower's managed-device URL filtering gateway</td>
-<td>Defense Evasion</td>
-<td>T1027</td>
-<td>Obfuscated Files or Information</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Defense Evasion</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1027</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Obfuscated Files or Information</td>
 </tr><tr class="even">
-<td>Victims scanned the QR code and authorized a device-code OAuth
+<td style="line-height:1.4;padding:0.75rem 1rem;">Victims scanned the QR code and authorized a device-code OAuth
 session, surrendering a valid Graph API access token</td>
-<td>Credential Access</td>
-<td>T1528</td>
-<td>Steal Application Access Token</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1528</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Steal Application Access Token</td>
 </tr><tr class="odd">
-<td>Used the captured access token in the Snowsoft Graph Explorer to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Used the captured access token in the Snowsoft Graph Explorer to
 read the victim's mailbox and retrieve the flag message</td>
-<td>Collection</td>
-<td>T1114.002</td>
-<td>Email Collection: Remote Email Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1114.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Email Collection: Remote Email Collection</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -312,32 +312,32 @@ to detect or block this attack even after the initial scan occurred.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>nmap</td>
-<td>7.96</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">nmap</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">7.96</td>
 </tr><tr class="even">
-<td>SSH (OpenSSH client, dynamic/local port forwarding)</td>
-<td>OpenSSH 10.6p2</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">SSH (OpenSSH client, dynamic/local port forwarding)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">OpenSSH 10.6p2</td>
 </tr><tr class="odd">
-<td>SOCKS5 proxy (via ssh -D / -L)</td>
-<td>N/A (OpenSSH feature, see above)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">SOCKS5 proxy (via ssh -D / -L)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A (OpenSSH feature, see above)</td>
 </tr><tr class="even">
-<td>curl</td>
-<td>8.24.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">curl</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">8.24.0</td>
 </tr><tr class="odd">
-<td>python3</td>
-<td>3.15.3</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">python3</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">3.15.3</td>
 </tr><tr class="even">
-<td>qrencode</td>
-<td>4.1.1</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">qrencode</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">4.1.1</td>
 </tr><tr class="odd">
-<td>create_certificate.py (custom certificate/PDF generator)</td>
-<td>Custom script (N/A, not versioned)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">create_certificate.py (custom certificate/PDF generator)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Custom script (N/A, not versioned)</td>
 </tr><tr class="even">
-<td>Yuleprint FrostJet MFP 5200 web console</td>
-<td>Firmware 12.25.6-NP</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Yuleprint FrostJet MFP 5200 web console</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Firmware 12.25.6-NP</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

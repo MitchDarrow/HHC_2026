@@ -75,70 +75,70 @@ the attacker's access to the North Pole network.</p>
 
 
 <thead><tr class="odd">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="even">
-<td>Attacker tricked a North Pole employee (account wopenslae) into
+<td style="line-height:1.4;padding:0.75rem 1rem;">Attacker tricked a North Pole employee (account wopenslae) into
 providing initial access</td>
-<td>Initial Access</td>
-<td>T1566</td>
-<td>Phishing</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1566</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Phishing</td>
 </tr><tr class="odd">
-<td>Suspicious PowerShell command line executed a staged script
+<td style="line-height:1.4;padding:0.75rem 1rem;">Suspicious PowerShell command line executed a staged script
 (Invoke-WinterPatch.ps1) under account NORTHPOLE\pminstix</td>
-<td>Execution</td>
-<td>T1059.001</td>
-<td>Command and Scripting Interpreter: PowerShell</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Execution</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1059.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Command and Scripting Interpreter: PowerShell</td>
 </tr><tr class="even">
-<td>Lateral movement observed on np-it-01 using PsExec-style remote
+<td style="line-height:1.4;padding:0.75rem 1rem;">Lateral movement observed on np-it-01 using PsExec-style remote
 execution</td>
-<td>Lateral Movement</td>
-<td>T1021.002</td>
-<td>Remote Services: SMB/Windows Admin Shares</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Lateral Movement</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1021.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Remote Services: SMB/Windows Admin Shares</td>
 </tr><tr class="odd">
-<td>Malicious payload (WebView2Host.exe) staged and run under a
+<td style="line-height:1.4;padding:0.75rem 1rem;">Malicious payload (WebView2Host.exe) staged and run under a
 legitimate-looking process name</td>
-<td>Defense Evasion</td>
-<td>T1036</td>
-<td>Masquerading</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Defense Evasion</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1036</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Masquerading</td>
 </tr><tr class="even">
-<td>Beaconing to a C2 domain (frostlink-cdn.planetfrost.icu) hidden
+<td style="line-height:1.4;padding:0.75rem 1rem;">Beaconing to a C2 domain (frostlink-cdn.planetfrost.icu) hidden
 behind layered encoding</td>
-<td>Command and Control</td>
-<td>T1132.001</td>
-<td>Data Encoding: Standard Encoding</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Command and Control</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1132.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Data Encoding: Standard Encoding</td>
 </tr><tr class="odd">
-<td>Enumeration of privileged groups (Domain Admins) following the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Enumeration of privileged groups (Domain Admins) following the
 initial foothold</td>
-<td>Discovery</td>
-<td>T1069.002</td>
-<td>Permission Groups Discovery: Domain Groups</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1069.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Permission Groups Discovery: Domain Groups</td>
 </tr><tr class="even">
-<td>Targeting of a specific privileged account (adm-evergreen) for
+<td style="line-height:1.4;padding:0.75rem 1rem;">Targeting of a specific privileged account (adm-evergreen) for
 impersonation</td>
-<td>Privilege Escalation</td>
-<td>T1078.002</td>
-<td>Valid Accounts: Domain Accounts</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Privilege Escalation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1078.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Valid Accounts: Domain Accounts</td>
 </tr><tr class="odd">
-<td>Replication of the krbtgt account secret to enable a Golden
+<td style="line-height:1.4;padding:0.75rem 1rem;">Replication of the krbtgt account secret to enable a Golden
 Ticket</td>
-<td>Credential Access</td>
-<td>T1003.006</td>
-<td>OS Credential Dumping: DCSync</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1003.006</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">OS Credential Dumping: DCSync</td>
 </tr><tr class="even">
-<td>Creation of a hidden secondary account (svc-telemetry) for
+<td style="line-height:1.4;padding:0.75rem 1rem;">Creation of a hidden secondary account (svc-telemetry) for
 persistent access</td>
-<td>Persistence</td>
-<td>T1136.002</td>
-<td>Create Account: Domain Account</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Persistence</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1136.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Create Account: Domain Account</td>
 </tr><tr class="odd">
-<td>Collection and removal of sensitive research data from
+<td style="line-height:1.4;padding:0.75rem 1rem;">Collection and removal of sensitive research data from
 np-research-01</td>
-<td>Exfiltration</td>
-<td>T1041</td>
-<td>Exfiltration Over C2 Channel</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exfiltration</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1041</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exfiltration Over C2 Channel</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -151,114 +151,114 @@ alongside the answer submitted for each.</p>
 
 <tbody>
 <tr class="odd">
-<td><strong>Question</strong></td>
-<td><strong>Answer</strong></td>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>Question</strong></td>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><strong>Answer</strong></td>
 </tr>
 <tr class="even">
-<td>Size up the estate. Device Inventory (Assets &gt; Devices): report
+<td style="line-height:1.4;padding:0.75rem 1rem;">Size up the estate. Device Inventory (Assets &gt; Devices): report
 the total number of devices in the NP-SOC estate.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure1.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure1.jpg"/></p>
 <p>154 devices.</p></td>
 </tr>
 <tr class="odd">
-<td>Locate the domain controller: find np-dc-01 in the inventory and
+<td style="line-height:1.4;padding:0.75rem 1rem;">Locate the domain controller: find np-dc-01 in the inventory and
 report its private IP address.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure2.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure2.jpg"/></p>
 <p>10.10.2.10.</p></td>
 </tr>
 <tr class="even">
-<td>Walk the device timeline: open np-it-01's timeline and find the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Walk the device timeline: open np-it-01's timeline and find the
 PsExec (lateral-movement) activity. Report its MITRE technique ID.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure3.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure3.jpg"/></p>
 <p>T1021.002 (Remote Services: SMB/Windows Admin Shares).</p></td>
 </tr>
 <tr class="odd">
-<td>Filter the alert queue to Medium severity. One of the two Medium
+<td style="line-height:1.4;padding:0.75rem 1rem;">Filter the alert queue to Medium severity. One of the two Medium
 alerts flags a suspicious PowerShell command line: name the .ps1 script
 that was executed.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure4.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure4.jpg"/></p>
 <p>Invoke-WinterPatch.ps1.</p></td>
 </tr>
 <tr class="even">
-<td>Read the alert evidence: open the "Suspicious PowerShell command
+<td style="line-height:1.4;padding:0.75rem 1rem;">Read the alert evidence: open the "Suspicious PowerShell command
 line" alert and report the user account that ran the script.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure5.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure5.jpg"/></p>
 <p>NORTHPOLE\pminstix. A reverse-lookup on the associated infrastructure
 returned no registered domain at this stage, so the trail had to be
 followed further through the attack story graph.</p></td>
 </tr>
 <tr class="odd">
-<td>Read the attack story: open the Daily-triage incident and use the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Read the attack story: open the Daily-triage incident and use the
 incident graph / attack story. Report the low-reputation IP address the
 workstation connected to.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure6.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure6.jpg"/></p>
 <p>104.18.32.77: confirmation that the workstation had, in fact, been
 compromised ("they got in").</p></td>
 </tr>
 <tr class="even">
-<td>The way in. Every intrusion starts with a single crack. Whose
+<td style="line-height:1.4;padding:0.75rem 1rem;">The way in. Every intrusion starts with a single crack. Whose
 account was the first foothold?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure7.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure7.jpg"/></p>
 <p>wopenslae: the employee account the attacker tricked into granting
 initial access.</p></td>
 </tr>
 <tr class="odd">
-<td>The quiet passenger. The attacker left something behind to do the
+<td style="line-height:1.4;padding:0.75rem 1rem;">The quiet passenger. The attacker left something behind to do the
 real work, hiding in plain sight. Name the malicious program it staged
 and ran.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure8.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure8.jpg"/></p>
 <p>WebView2Host.exe, a legitimate-sounding name used to blend in with
 normal browser-helper processes.</p></td>
 </tr>
 <tr class="even">
-<td>Follow the whispers. The hidden program phones home, but its
+<td style="line-height:1.4;padding:0.75rem 1rem;">Follow the whispers. The hidden program phones home, but its
 handler's address is buried under layers of encoding. Name where it
 calls.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure9.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure9.jpg"/></p>
 <p>frostlink-cdn.planetfrost.icu: the attacker's command-and-control
 (C2) domain.</p></td>
 </tr>
 <tr class="odd">
-<td>Casing the kingdom. From the foothold the attacker quietly
+<td style="line-height:1.4;padding:0.75rem 1rem;">Casing the kingdom. From the foothold the attacker quietly
 enumerated accounts, users, and group memberships until Defender for
 Identity flagged the reconnaissance. Which privileged group did they
 enumerate?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure10.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure10.jpg"/></p>
 <p>Domain Admins.</p></td>
 </tr>
 <tr class="even">
-<td>Marked for impersonation. The attacker studied the domain and
+<td style="line-height:1.4;padding:0.75rem 1rem;">Marked for impersonation. The attacker studied the domain and
 quietly chose one identity worth becoming. Which privileged account did
 they target?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure11.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure11.jpg"/></p>
 <p>adm-evergreen.</p></td>
 </tr>
 <tr class="odd">
-<td>The skeleton key. With a stolen identity in hand, the attacker
+<td style="line-height:1.4;padding:0.75rem 1rem;">The skeleton key. With a stolen identity in hand, the attacker
 reached for the one secret that unlocks the entire domain. Which account
 did they replicate?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure12.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure12.jpg"/></p>
 <p>krbtgt, replicated via a DCSync-style attack to enable forged
 Kerberos tickets.</p></td>
 </tr>
 <tr class="even">
-<td>A way back in. Careful attackers never rely on a single door. What
+<td style="line-height:1.4;padding:0.75rem 1rem;">A way back in. Careful attackers never rely on a single door. What
 did this one leave behind to return later?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure13.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure13.jpg"/></p>
 <p>svc-telemetry: a hidden secondary account created for
 persistence.</p></td>
 </tr>
 <tr class="odd">
-<td>The sensitive files. This was never about the workstations. Where
+<td style="line-height:1.4;padding:0.75rem 1rem;">The sensitive files. This was never about the workstations. Where
 did the attacker take the North Pole's most guarded work from?</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure14.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure14.jpg"/></p>
 <p>np-research-01, the research server holding sensitive project
 data.</p></td>
 </tr>
 <tr class="even">
-<td>Final badge submission: submit the C2 domain recovered to close the
+<td style="line-height:1.4;padding:0.75rem 1rem;">Final badge submission: submit the C2 domain recovered to close the
 case.</td>
-<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure15.jpg"/></p>
+<td style="line-height:1.4;padding:0.75rem 1rem;"><p><img src="/HHC_2026/images/cold_trail_mjd_figure15.jpg"/></p>
 <p>frostlink-cdn.planetfrost.icu. Submitting it resolved the incident:
 np-research-01 was isolated to stop further leakage and svc-telemetry
 was disabled to remove the attacker's backdoor, locking Jack Frost out
@@ -298,8 +298,8 @@ an adversary.</p>
 
 
 <thead><tr class="odd">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody></tbody></table>
 
       <footer class="site-footer">

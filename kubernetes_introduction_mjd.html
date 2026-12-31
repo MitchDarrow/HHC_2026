@@ -37,7 +37,7 @@
 <tr>
 <th>
 <p>Objective: Kubernetes</p>
-<p>Difficulty Level: 3/5</p>
+<p>Difficulty Level: 2/5</p>
 <p><em>Morcel Nougat in Constellation Command found a door with a party
 behind it: a FrostLink satellite pinger. Find out who's invited, and
 enter the secret you uncover in your badge. The door opens after five
@@ -69,40 +69,40 @@ which disclosed the administrative password and the challenge flag.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>ATT&amp;CK ID</strong></th>
-<th><strong>ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>ATT&amp;CK ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Exploited a command injection flaw in the FrostLink satellite pinger
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploited a command injection flaw in the FrostLink satellite pinger
 web form</td>
-<td>Initial Access</td>
-<td>T1190</td>
-<td>Exploit Public-Facing Application</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1190</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploit Public-Facing Application</td>
 </tr><tr class="even">
-<td>Executed arbitrary OS commands (e.g., whoami) inside the webapp pod
+<td style="line-height:1.4;padding:0.75rem 1rem;">Executed arbitrary OS commands (e.g., whoami) inside the webapp pod
 via injected shell metacharacters</td>
-<td>Execution</td>
-<td>T1059.004</td>
-<td>Command and Scripting Interpreter: Unix Shell</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Execution</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1059.004</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Command and Scripting Interpreter: Unix Shell</td>
 </tr><tr class="odd">
-<td>Read the pod's mounted service account token and used it to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Read the pod's mounted service account token and used it to
 authenticate directly to the Kubernetes API server</td>
-<td>Credential Access</td>
-<td>T1552.007</td>
-<td>Unsecured Credentials: Container API</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1552.007</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Unsecured Credentials: Container API</td>
 </tr><tr class="even">
-<td>Enumerated effective permissions with SelfSubjectAccessReview and
+<td style="line-height:1.4;padding:0.75rem 1rem;">Enumerated effective permissions with SelfSubjectAccessReview and
 SelfSubjectRulesReview calls</td>
-<td>Discovery</td>
-<td>T1613</td>
-<td>Container and Resource Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovery</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1613</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Container and Resource Discovery</td>
 </tr><tr class="odd">
-<td>Impersonated the higher-privileged secrets-viewer service account to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Impersonated the higher-privileged secrets-viewer service account to
 read cluster Secrets</td>
-<td>Privilege Escalation</td>
-<td>T1134.001</td>
-<td>Access Token Manipulation: Token Impersonation/Theft</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Privilege Escalation</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1134.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Access Token Manipulation: Token Impersonation/Theft</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -269,14 +269,14 @@ would have surfaced this over-broad grant before it could be abused.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Web browser developer tools (fetch/network console)</td>
-<td>N/A (built into browser)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Web browser developer tools (fetch/network console)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">N/A (built into browser)</td>
 </tr><tr class="even">
-<td>curl</td>
-<td>8.24.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">curl</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">8.24.0</td>
 </tr></tbody></table>
 
       <footer class="site-footer">

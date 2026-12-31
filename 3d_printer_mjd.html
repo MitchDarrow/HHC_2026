@@ -38,10 +38,10 @@
 <th>
 <p>Objective: 3D Printer</p>
 <p>Difficulty Level: 4/5</p>
-<p>Help Piney Sappington in the Subterranean Chamber stop a print
+<p><em>Help Piney Sappington in the Subterranean Chamber stop a print
 farm that won't stop printing. Its admin panel is locked behind
 two-factor authentication (2FA), and the emergency stop is behind
-that.</p>
+that.</em></p>
 </th>
 <th><img src="/HHC_2026/images/3d_printer_mjd_thumbnail.jpg" alt="3D Printer"></th>
 </tr>
@@ -71,40 +71,40 @@ triggered the emergency stop, halting the runaway print farm.</p>
 
 
 <thead><tr class="header">
-<th><strong>Activity</strong></th>
-<th><strong>Primary Tactic</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
-<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Activity</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Primary Tactic</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>MITRE ATT&amp;CK Technique Name</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Discovered maintenance login credentials photographed in a sticky
+<td style="line-height:1.4;padding:0.75rem 1rem;">Discovered maintenance login credentials photographed in a sticky
 note visible on an exposed video feed</td>
-<td>Credential Access</td>
-<td>T1552.001</td>
-<td>Unsecured Credentials: Credentials In Files</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1552.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Unsecured Credentials: Credentials In Files</td>
 </tr><tr class="even">
-<td>Decoded USB HID keyboard reports from a diagnostic packet capture to
+<td style="line-height:1.4;padding:0.75rem 1rem;">Decoded USB HID keyboard reports from a diagnostic packet capture to
 recover typed login credentials</td>
-<td>Credential Access</td>
-<td>T1056.001</td>
-<td>Input Capture: Keylogging</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Credential Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1056.001</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Input Capture: Keylogging</td>
 </tr><tr class="odd">
-<td>Extracted strings from the printer firmware binary to enumerate
+<td style="line-height:1.4;padding:0.75rem 1rem;">Extracted strings from the printer firmware binary to enumerate
 undocumented /api/ routes not exposed by the dashboard UI</td>
-<td>Reconnaissance</td>
-<td>T1592.002</td>
-<td>Gather Victim Host Information: Software</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Reconnaissance</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1592.002</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Gather Victim Host Information: Software</td>
 </tr><tr class="even">
-<td>Bypassed the /api/feed IP allowlist by supplying forged
+<td style="line-height:1.4;padding:0.75rem 1rem;">Bypassed the /api/feed IP allowlist by supplying forged
 X-Forwarded-For / X-Real-IP headers</td>
-<td>Initial Access</td>
-<td>T1190</td>
-<td>Exploit Public-Facing Application</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1190</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Exploit Public-Facing Application</td>
 </tr><tr class="odd">
-<td>Authenticated to the restricted admin panel using recovered
+<td style="line-height:1.4;padding:0.75rem 1rem;">Authenticated to the restricted admin panel using recovered
 credentials and a reconstructed MFA code</td>
-<td>Initial Access</td>
-<td>T1078</td>
-<td>Valid Accounts</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Initial Access</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">T1078</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Valid Accounts</td>
 </tr></tbody></table>
 
 <h2>Detailed Solution</h2>
@@ -247,27 +247,27 @@ firmware image.</p>
 
 
 <thead><tr class="header">
-<th><strong>Tools Used</strong></th>
-<th><strong>Tool Version</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tools Used</strong></th>
+<th style="line-height:1.4;padding:0.75rem 1rem;"><strong>Tool Version</strong></th>
 </tr></thead><tbody><tr class="odd">
-<td>Web browser (HomeForge dashboard, Maintenance panel, MFA
+<td style="line-height:1.4;padding:0.75rem 1rem;">Web browser (HomeForge dashboard, Maintenance panel, MFA
 Verification form)</td>
-<td>Google Chrome 159</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Google Chrome 159</td>
 </tr><tr class="even">
-<td>strings</td>
-<td>GNU Binutils 2.47</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">strings</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">GNU Binutils 2.47</td>
 </tr><tr class="odd">
-<td>readelf</td>
-<td>GNU Binutils 2.47</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">readelf</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">GNU Binutils 2.47</td>
 </tr><tr class="even">
-<td>Wireshark / tshark (USB packet capture analysis)</td>
-<td>Wireshark 5.0.1</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Wireshark / tshark (USB packet capture analysis)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Wireshark 5.0.1</td>
 </tr><tr class="odd">
-<td>Python (USB HID keystroke decoding)</td>
-<td>Python 3.15.3</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Python (USB HID keystroke decoding)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">Python 3.15.3</td>
 </tr><tr class="even">
-<td>curl (API endpoint and header-spoofing testing)</td>
-<td>curl 8.24.0</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">curl (API endpoint and header-spoofing testing)</td>
+<td style="line-height:1.4;padding:0.75rem 1rem;">curl 8.24.0</td>
 </tr></tbody></table>
 
       <footer class="site-footer">
