@@ -6,7 +6,7 @@ nav: |
   <thead>
   <tr>
   <th></th>
-  <th><a href="/HHC_2025/index.html">Table of Contents</a></th>
+  <th><a href="/HHC_2026/index.html">Table of Contents</a></th>
   <th></th>
   </tr>
   </thead>
@@ -16,7 +16,7 @@ nav: |
 ---
 
 <p>
-<img src="/HHC_2025/images/mitch_darrow.png" alt="Image of Mitch Darrow">
+<img src="/HHC_2026/images/mitch_darrow.png" alt="Image of Mitch Darrow">
 <br>
 <h2>Mitch Darrow</h2>
 <br>
@@ -42,7 +42,7 @@ Mitch is a manager BerryDunn’s Government Assurance Practice Group and leads B
 <br>
 </p>
 <p>
-<strong>Certifications:</strong> GIAC Penetration Tester (GPEN)
+<strong>Certifications:</strong> GIAC Penetration Tester (GPEN), Certified Cloud Security Professional (CCSP)
 <br>
 </p>
 <p>
