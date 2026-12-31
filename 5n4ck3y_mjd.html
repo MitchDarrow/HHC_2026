@@ -65,33 +65,28 @@ complete the challenge.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Submitted crafted JSON to the maintenance console's POST /api/config
 endpoint of a public-facing web application to manipulate its live
 configuration object</td>
 <td>Initial Access</td>
 <td>T1190</td>
 <td>Exploit Public-Facing Application</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Used a __proto__ payload to pollute Object.prototype, causing the
 guest session to inherit an isAdmin flag it never possessed and bypass
 an admin-only authorization check</td>
 <td>Privilege Escalation</td>
 <td>T1068</td>
 <td>Exploitation for Privilege Escalation</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -204,19 +199,15 @@ on a value that could have been inherited from a polluted prototype.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Web browser developer tools</td>
 <td>Google Chrome 159.0.8154.112</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

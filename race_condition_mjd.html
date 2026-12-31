@@ -69,40 +69,34 @@ it never being on the allow-list.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Monitored the decrypt binary's working directory during execution to
 detect the transient meta.txt file used as an internal authorization
 record.</td>
 <td>Discovery</td>
 <td>T1083</td>
 <td>File and Directory Discovery</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Overwrote meta.txt with a self-consistent file=file5.enc / hash
 value in the brief window between the binary writing and re-reading it,
 bypassing the filename allow-list check.</td>
 <td>Privilege Escalation</td>
 <td>T1068</td>
 <td>Exploitation for Privilege Escalation</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Scripted a tight polling loop to repeatedly race the check-to-use
 window until the overwrite landed and file5.enc was decrypted.</td>
 <td>Execution</td>
 <td>T1059.004</td>
 <td>Command and Scripting Interpreter: Unix Shell</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -256,23 +250,18 @@ rather than a freely editable text file.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>bash</td>
 <td>5.3</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>sha256sum (coreutils)</td>
 <td>9.13</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

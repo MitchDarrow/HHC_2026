@@ -78,32 +78,27 @@ resources needed to win the final fight and complete the tournament.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Located and extracted the HMAC-SHA256 signing key hardcoded in the
 unencrypted save_file_manager.gd game script.</td>
 <td>Credential Access</td>
 <td>T1552.001</td>
 <td>Unsecured Credentials: Credentials In Files</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Decoded, edited, and re-signed the base64/zlib-encoded save file to
 set fighter health, energy, and ability flags beyond what legitimate
 play would produce, then had the client load it as authentic.</td>
 <td>Impact</td>
 <td>T1565.001</td>
 <td>Data Manipulation: Stored Data Manipulation</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -193,24 +188,19 @@ patch.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Python 3 (with the standard base64, zlib, hmac, hashlib, and json
 modules)</td>
 <td>3.15.3</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Web browser developer tools (Network tab)</td>
 <td>Google Chrome 159 (Stable channel)</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

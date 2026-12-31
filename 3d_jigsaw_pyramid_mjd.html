@@ -68,40 +68,34 @@ completion.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-<tr class="odd">
-<th>Reviewed the production JavaScript bundle's source map to recover
+</tr></thead><tbody><tr class="odd">
+<td>Reviewed the production JavaScript bundle's source map to recover
 the unobfuscated game script, including the client-embedded HMAC signing
-key.</th>
-<th>Credential Access</th>
-<th>T1552.001</th>
-<th>Unsecured Credentials: Credentials In Files</th>
-</tr>
-<tr class="header">
-<th>Invoked the game's internal pyramid-speedrun event handler from the
-browser console to auto-assemble a 9-level pyramid instantly.</th>
-<th>Execution</th>
-<th>T1059.007</th>
-<th>Command and Scripting Interpreter: JavaScript</th>
-</tr>
-<tr class="odd">
-<th>Computed a validly signed level-result payload using the recovered
+key.</td>
+<td>Credential Access</td>
+<td>T1552.001</td>
+<td>Unsecured Credentials: Credentials In Files</td>
+</tr><tr class="header">
+<td>Invoked the game's internal pyramid-speedrun event handler from the
+browser console to auto-assemble a 9-level pyramid instantly.</td>
+<td>Execution</td>
+<td>T1059.007</td>
+<td>Command and Scripting Interpreter: JavaScript</td>
+</tr><tr class="odd">
+<td>Computed a validly signed level-result payload using the recovered
 key and a calculated elapsed time one millisecond under the timer's
-maximum, then submitted it directly to the results API.</th>
-<th>Credential Access</th>
-<th>T1606</th>
-<th>Forge Web Credentials</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+maximum, then submitted it directly to the results API.</td>
+<td>Credential Access</td>
+<td>T1606</td>
+<td>Forge Web Credentials</td>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -239,19 +233,15 @@ supplied and authenticated entirely by the browser.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-<tr class="odd">
-<th>Google Chrome DevTools (Sources panel, Console)</th>
-<th>159.0.8154.112 (Chrome Stable)</th>
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+</tr></thead><tbody><tr class="odd">
+<td>Google Chrome DevTools (Sources panel, Console)</td>
+<td>159.0.8154.112 (Chrome Stable)</td>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

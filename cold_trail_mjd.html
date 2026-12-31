@@ -73,85 +73,73 @@ the attacker's access to the North Pole network.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<tbody>
-<tr class="odd">
-<td><strong>Activity</strong></td>
-<td><strong>Primary Tactic</strong></td>
-<td><strong>MITRE ATT&amp;CK Technique ID</strong></td>
-<td><strong>MITRE ATT&amp;CK Technique Name</strong></td>
-</tr>
-<tr class="even">
+
+<thead><tr class="odd">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr></thead><tbody><tr class="even">
 <td>Attacker tricked a North Pole employee (account wopenslae) into
 providing initial access</td>
 <td>Initial Access</td>
 <td>T1566</td>
 <td>Phishing</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Suspicious PowerShell command line executed a staged script
 (Invoke-WinterPatch.ps1) under account NORTHPOLE\pminstix</td>
 <td>Execution</td>
 <td>T1059.001</td>
 <td>Command and Scripting Interpreter: PowerShell</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Lateral movement observed on np-it-01 using PsExec-style remote
 execution</td>
 <td>Lateral Movement</td>
 <td>T1021.002</td>
 <td>Remote Services: SMB/Windows Admin Shares</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Malicious payload (WebView2Host.exe) staged and run under a
 legitimate-looking process name</td>
 <td>Defense Evasion</td>
 <td>T1036</td>
 <td>Masquerading</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Beaconing to a C2 domain (frostlink-cdn.planetfrost.icu) hidden
 behind layered encoding</td>
 <td>Command and Control</td>
 <td>T1132.001</td>
 <td>Data Encoding: Standard Encoding</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Enumeration of privileged groups (Domain Admins) following the
 initial foothold</td>
 <td>Discovery</td>
 <td>T1069.002</td>
 <td>Permission Groups Discovery: Domain Groups</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Targeting of a specific privileged account (adm-evergreen) for
 impersonation</td>
 <td>Privilege Escalation</td>
 <td>T1078.002</td>
 <td>Valid Accounts: Domain Accounts</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Replication of the krbtgt account secret to enable a Golden
 Ticket</td>
 <td>Credential Access</td>
 <td>T1003.006</td>
 <td>OS Credential Dumping: DCSync</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Creation of a hidden secondary account (svc-telemetry) for
 persistent access</td>
 <td>Persistence</td>
 <td>T1136.002</td>
 <td>Create Account: Domain Account</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Collection and removal of sensitive research data from
 np-research-01</td>
 <td>Exfiltration</td>
 <td>T1041</td>
 <td>Exfiltration Over C2 Channel</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -308,13 +296,11 @@ an adversary.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<tbody>
-<tr class="odd">
-<td><strong>Tools Used</strong></td>
-<td><strong>Tool Version</strong></td>
-</tr>
-</tbody>
-</table>
+
+<thead><tr class="odd">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr></thead><tbody></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

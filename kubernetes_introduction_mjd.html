@@ -66,52 +66,44 @@ which disclosed the administrative password and the challenge flag.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>ATT&amp;CK ID</strong></th>
 <th><strong>ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Exploited a command injection flaw in the FrostLink satellite pinger
 web form</td>
 <td>Initial Access</td>
 <td>T1190</td>
 <td>Exploit Public-Facing Application</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Executed arbitrary OS commands (e.g., whoami) inside the webapp pod
 via injected shell metacharacters</td>
 <td>Execution</td>
 <td>T1059.004</td>
 <td>Command and Scripting Interpreter: Unix Shell</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Read the pod's mounted service account token and used it to
 authenticate directly to the Kubernetes API server</td>
 <td>Credential Access</td>
 <td>T1552.007</td>
 <td>Unsecured Credentials: Container API</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Enumerated effective permissions with SelfSubjectAccessReview and
 SelfSubjectRulesReview calls</td>
 <td>Discovery</td>
 <td>T1613</td>
 <td>Container and Resource Discovery</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Impersonated the higher-privileged secrets-viewer service account to
 read cluster Secrets</td>
 <td>Privilege Escalation</td>
 <td>T1134.001</td>
 <td>Access Token Manipulation: Token Impersonation/Theft</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -274,23 +266,18 @@ would have surfaced this over-broad grant before it could be abused.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Web browser developer tools (fetch/network console)</td>
 <td>N/A (built into browser)</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>curl</td>
 <td>8.24.0</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

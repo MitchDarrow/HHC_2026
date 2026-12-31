@@ -68,52 +68,44 @@ triggered the emergency stop, halting the runaway print farm.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
 <th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Discovered maintenance login credentials photographed in a sticky
 note visible on an exposed video feed</td>
 <td>Credential Access</td>
 <td>T1552.001</td>
 <td>Unsecured Credentials: Credentials In Files</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Decoded USB HID keyboard reports from a diagnostic packet capture to
 recover typed login credentials</td>
 <td>Credential Access</td>
 <td>T1056.001</td>
 <td>Input Capture: Keylogging</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Extracted strings from the printer firmware binary to enumerate
 undocumented /api/ routes not exposed by the dashboard UI</td>
 <td>Reconnaissance</td>
 <td>T1592.002</td>
 <td>Gather Victim Host Information: Software</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Bypassed the /api/feed IP allowlist by supplying forged
 X-Forwarded-For / X-Real-IP headers</td>
 <td>Initial Access</td>
 <td>T1190</td>
 <td>Exploit Public-Facing Application</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Authenticated to the restricted admin panel using recovered
 credentials and a reconstructed MFA code</td>
 <td>Initial Access</td>
 <td>T1078</td>
 <td>Valid Accounts</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -252,40 +244,31 @@ firmware image.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Web browser (HomeForge dashboard, Maintenance panel, MFA
 Verification form)</td>
 <td>Google Chrome 159</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>strings</td>
 <td>GNU Binutils 2.47</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>readelf</td>
 <td>GNU Binutils 2.47</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Wireshark / tshark (USB packet capture analysis)</td>
 <td>Wireshark 5.0.1</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Python (USB HID keystroke decoding)</td>
 <td>Python 3.15.3</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>curl (API endpoint and header-spoofing testing)</td>
 <td>curl 8.24.0</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">

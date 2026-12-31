@@ -74,67 +74,57 @@ flag.</p>
 
 <h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Activity</strong></th>
 <th><strong>Primary Tactic</strong></th>
 <th><strong>Technique ID</strong></th>
 <th><strong>Technique Name</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>Enumerated internal hosts and printer services across the
 10.10.1.0/24 segment with nmap after pivoting through the compromised
 host</td>
 <td>Discovery</td>
 <td>T1046</td>
 <td>Network Service Discovery</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Authenticated to the Yuleprint FrostJet MFP 5200 web console using
 unchanged default credentials (admin/admin)</td>
 <td>Initial Access</td>
 <td>T1078.001</td>
 <td>Valid Accounts: Default Accounts</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Reviewed the printer's job log to identify employee usernames,
 departments, and sensitive document titles for targeting</td>
 <td>Collection</td>
 <td>T1213</td>
 <td>Data from Information Repositories</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Generated a forged certificate containing a QR code pointing to a
 fake Snowsoft sign-in page, to be scanned by an employee</td>
 <td>Initial Access</td>
 <td>T1566.002</td>
 <td>Phishing: Spearphishing Link</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Stripped the http:// scheme from the phishing QR-code URL to evade
 Frost Tower's managed-device URL filtering gateway</td>
 <td>Defense Evasion</td>
 <td>T1027</td>
 <td>Obfuscated Files or Information</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Victims scanned the QR code and authorized a device-code OAuth
 session, surrendering a valid Graph API access token</td>
 <td>Credential Access</td>
 <td>T1528</td>
 <td>Steal Application Access Token</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>Used the captured access token in the Snowsoft Graph Explorer to
 read the victim's mailbox and retrieve the flag message</td>
 <td>Collection</td>
 <td>T1114.002</td>
 <td>Email Collection: Remote Email Collection</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
 <h2>Detailed Solution</h2>
 <details>
@@ -319,47 +309,36 @@ to detect or block this attack even after the initial scan occurred.</p>
 <h2>Tools Reference</h2>
 <table class="quest-table">
 
-<thead>
-<tr class="header">
+
+
+<thead><tr class="header">
 <th><strong>Tools Used</strong></th>
 <th><strong>Tool Version</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
+</tr></thead><tbody><tr class="odd">
 <td>nmap</td>
 <td>7.96</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>SSH (OpenSSH client, dynamic/local port forwarding)</td>
 <td>OpenSSH 10.6p2</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>SOCKS5 proxy (via ssh -D / -L)</td>
 <td>N/A (OpenSSH feature, see above)</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>curl</td>
 <td>8.24.0</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>python3</td>
 <td>3.15.3</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>qrencode</td>
 <td>4.1.1</td>
-</tr>
-<tr class="odd">
+</tr><tr class="odd">
 <td>create_certificate.py (custom certificate/PDF generator)</td>
 <td>Custom script (N/A, not versioned)</td>
-</tr>
-<tr class="even">
+</tr><tr class="even">
 <td>Yuleprint FrostJet MFP 5200 web console</td>
 <td>Firmware 12.25.6-NP</td>
-</tr>
-</tbody>
-</table>
+</tr></tbody></table>
 
       <footer class="site-footer">
       <div class="page-navigation">
