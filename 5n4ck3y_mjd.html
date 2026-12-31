@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>5n4ck3y</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/reversing_introduction_mjd.html">Previous Objective: Reversing Introduction</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: 5n4ck3y</th>
+<th>Difficulty Level: 2/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Help Fitzy Shortstack in the Grand Gallery get a snack out of
+5n4ck3y, a vending machine with opinions. Someone dropped a vend ticket
+nearby. That's a start.</p>
+</td>
+<td><img src="/HHC_2026/images/5n4ck3y_mjd_thumbnail.jpg" alt="5n4ck3y"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This objective required retrieving a vend code from a vending machine
+named 5N4CK3Y in the Grand Gallery. A crumpled vend ticket found nearby
+contained the code 1337, which unlocked the machine's keypad interface.
+A blinking red indicator light on the machine encoded a hidden message
+in Morse code, which was decoded alongside the page source to recover
+the username y0ur4h4ck3rh4rry. That username was used to authenticate
+into the SN4CK3Y Maintenance Console as a guest-level session. The
+console exposed an admin-only Badge Vault and a Machine Preferences
+feature that deep-merged attacker-supplied JSON into the server's live
+configuration without filtering dangerous keys. By submitting a payload
+that set __proto__.isAdmin to true, the guest session inherited
+administrative privileges through JavaScript's prototype chain,
+unlocking the Badge Vault and revealing the final vend code needed to
+complete the challenge.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Submitted crafted JSON to the maintenance console's POST /api/config
+endpoint of a public-facing web application to manipulate its live
+configuration object</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="even">
+<td>Used a __proto__ payload to pollute Object.prototype, causing the
+guest session to inherit an isAdmin flag it never possessed and bypass
+an admin-only authorization check</td>
+<td>Privilege Escalation</td>
+<td>T1068</td>
+<td>Exploitation for Privilege Escalation</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The 5N4CK3Y vending machine in the Grand Gallery presented a locked
+keypad. Its description, shown below, indicated that a dropped vend
+ticket was the starting clue.</p>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. Objective briefing for 5n4ck3y, describing the vending
+machine in the Grand Gallery.</p>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. The crumpled 5N4CK3Y vend ticket, with the code 1337
+scrawled across it in blue marker.</p>
+<p>The following question-and-answer summary captures the initial
+reconnaissance steps, which were largely screenshot-driven.</p>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Question</strong></th>
+<th><strong>Answer</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>What code was printed on the crumpled vend ticket found near
+the machine?</strong></td>
+<td>1337, scrawled in blue marker across a ticket reading “5N4CK3Y VEND
+TICKET: ADMIT ONE, ONE (1) FREE VEND.”</td>
+</tr>
+<tr class="even">
+<td><strong>What happened when 1337 was entered on the vending machine
+keypad?</strong></td>
+<td>The machine's panel displayed “ACCESS GRANTED.”</td>
+</tr>
+<tr class="odd">
+<td><strong>What did the machine's red indicator light reveal when
+examined?</strong></td>
+<td>The light blinked a pattern that, together with the page source, was
+confirmed to be Morse code.</td>
+</tr>
+<tr class="even">
+<td><strong>What did decoding the Morse code / inspecting the page's
+machine.flag value yield?</strong></td>
+<td>The username y0ur4h4ck3rh4rry, which was used to log into the
+SN4CK3Y Maintenance Console.</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. The 5N4CK3Y keypad after entering code 1337, showing
+“ACCESS GRANTED.”</p>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. Browser developer console showing the machine.flag
+value, 'y0ur4h4ck3rh4rry', recovered after decoding the Morse code
+signal and reviewing the page source.</p>
+<p>Using the recovered credential, the SN4CK3Y Maintenance Console was
+accessed. The console confirmed an authenticated guest session and
+displayed two key features: a Badge Vault restricted to admin sessions,
+and a Machine Preferences panel that accepted arbitrary JSON and
+deep-merged it into the server's live configuration via POST
+/api/config. A hint beneath the panel asked where else, in JavaScript, a
+property such as isAdmin could originate if an object did not define it
+directly: a pointer toward the object prototype chain.</p>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. The SN4CK3Y Maintenance Console, showing the guest
+session, the admin-only Badge Vault, and the Machine Preferences JSON
+editor.</p>
+<p>The console's behavior indicated that it performed an unsafe
+recursive merge of user-supplied JSON into its configuration object
+without filtering special property names such as __proto__. The
+following payload was submitted to the Machine Preferences field:</p>
+<p>{ "__proto__": { "isAdmin": true } }</p>
+<p>After saving the preferences and re-checking vault access, the
+pollution of Object.prototype with isAdmin: true caused the guest
+session object to resolve session.isAdmin as true through prototype
+inheritance, even though the session itself never defined that property.
+The vulnerable authorization check, if (session.isAdmin), did not
+distinguish between an object's own property and one inherited from its
+prototype, so the Badge Vault's admin-only check passed. The vault
+unlocked and returned the vend code required to complete the
+objective.</p>
+<p><img src="/HHC_2026/images/5n4ck3y_mjd_figure6.jpg"/></p>
+<p class="figure-caption">Figure 6. The Badge Vault cracked via prototype pollution,
+revealing the vend code 8675309 for the 5N4CK3Y keypad.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective illustrated a JavaScript prototype pollution
+vulnerability leading to privilege escalation. The maintenance console
+accepted attacker-controlled JSON and recursively merged it into a live
+configuration object without rejecting dangerous keys such as __proto__,
+constructor, and prototype. Because every plain JavaScript object
+inherits from Object.prototype, polluting that prototype with an isAdmin
+property made the property appear to exist on any object that did not
+already define it, including the authenticated guest session used by the
+authorization check.</p>
+<p>The vulnerability was made exploitable by an authorization check that
+relied on ordinary property lookup (session.isAdmin) rather than
+verifying that the property belonged directly to the object.
+Security-sensitive logic should never trust inherited properties as
+authorization state. Applications that merge untrusted JSON into
+internal objects should explicitly block prototype-related keys before
+merging, use safe merge utilities that are hardened against this class
+of attack, or construct objects with a null prototype where appropriate.
+Authorization checks should confirm ownership of a property directly,
+for example with Object.hasOwn(session, "isAdmin"), rather than relying
+on a value that could have been inherited from a polluted prototype.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web browser developer tools</td>
+<td>Google Chrome 159.0.8154.112</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/reversing_introduction_mjd.html">Previous Objective: Reversing Introduction</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

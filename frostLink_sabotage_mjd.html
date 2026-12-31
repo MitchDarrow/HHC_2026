@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frostlink Sabotage</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_portal_mjd.html">Previous Objective: Holiday Portal</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Frostlink Sabotage</th>
+<th>Difficulty Level: 5/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Angel Candysalt in Cold Storage needs Jack's Christmas Eve launch
+stopped. Reach Mission Control and hold the emergency stop before the
+countdown runs out. The terminal opens once every other objective is
+complete.</p>
+</td>
+<td><img src="/HHC_2026/images/frostLink_sabotage_mjd_thumbnail.jpg" alt="Frostlink Sabotage"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The objective was to stop Jack Frost’s Christmas Eve launch from
+Mission Control. The exercise exposed weaknesses in employee
+authentication and help-desk routing, then shifted to modifying and
+verifying a signed firmware release and restoring the approved
+filesystem audit program. With manual routing restored, the Mission
+Control circuit was repaired and used the emergency stop to halt the
+simulated launch.</p>
+<p>The table below maps the activity to MITRE’s Adversarial Tactics,
+Techniques, and Common Knowledge (ATT&amp;CK) framework.</p>
+<table>
+<colgroup>
+<col style="width: 32%"/>
+<col style="width: 20%"/>
+<col style="width: 18%"/>
+<col style="width: 27%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forged access cookie</td>
+<td>Credential Access</td>
+<td>T1606.001</td>
+<td>Forge Web Credentials: Web Cookies</td>
+</tr>
+<tr class="even">
+<td>Lightweight Directory Access Protocol (LDAP) injection in the
+Employee Portal</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="odd">
+<td>TrollOps artificial intelligence (AI) help-desk abuse</td>
+<td>Execution</td>
+<td>T1698</td>
+<td>Indirect Prompt Injection</td>
+</tr>
+<tr class="even">
+<td>Deployment credentials in internal documents</td>
+<td>Credential Access</td>
+<td>T1552.001</td>
+<td>Unsecured Credentials: Credentials In Files</td>
+</tr>
+<tr class="odd">
+<td>Firmware and release-workflow tampering</td>
+<td>Initial Access (downstream target)</td>
+<td>T1195.002</td>
+<td>Compromise Software Supply Chain</td>
+</tr>
+<tr class="even">
+<td>FrostGuard filtering disruption (intended)</td>
+<td>Defense Impairment</td>
+<td>T1686</td>
+<td>Disable or Modify System Firewall</td>
+</tr>
+</tbody>
+</table>
+
+
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The web application landing page helpfully included credentials.
+Request a badge as seasonal-troll /snowday. Using Developer Tools, we
+can see the following cookie is set:</p>
+<p>frostnet_access_badge=eyJjbGVhcmFuY2UiOiJ2aXNpdG9yIiwiZW1wbG95ZWUiOiJzZWFzb25hbC10cm9sbC0wNDIiLCJyb3V0ZXMiOlsibGFuZGluZyJdfQ;
+HttpOnly; Max-Age=43200; Path=/; SameSite=strict</p>
+<p><img alt="Application Landing Page with credentials" src="/HHC_2026/images/frostLink_sabotage_mjd_figure1.jpg"/></p>
+<p>Figure 1. Application Landing Page with Credentials.</p>
+<p>The message indicates that OPERATOR clearance is required. Base64
+decoding the frostnet_access_badge string shows a JavaScript Object
+Notation (JSON)–like structure:</p>
+<p><img alt="Access badge data and clearance requirement" src="/HHC_2026/images/frostLink_sabotage_mjd_figure2.jpg"/></p>
+<p>Figure 2. Access Badge Decoded.</p>
+<p>Reviewing the page source code reveals a pair of hidden routes, with
+an interesting property named data-route.</p>
+<p><img alt="Landing Page Source Code Review" src="/HHC_2026/images/frostLink_sabotage_mjd_figure3.jpg"/></p>
+<p>Figure 3. Landing Page Source Code Review.</p>
+<p>Forge a new cookie with these properties:</p>
+<p>{"clearance":"operator","employee":"seasonal-troll-042","routes":["landing","mission-control","frostforge"]}</p>
+<p>Forged cookie:</p>
+<p>frostnet_access_badge=eyJjbGVhcmFuY2UiOiJvcGVyYXRvciIsImVtcGxveWVlIjoic2Vhc29uYWwtdHJvbGwtMDQyIiwicm91dGVzIjpbImxhbmRpbmciLCJtaXNzaW9uLWNvbnRyb2wiLCJmcm9zdGZvcmdlIl19</p>
+<p>After updating the cookie in the browser session, the two hidden
+routes become visible:</p>
+<p><img alt="Application navigation after access changed" src="/HHC_2026/images/frostLink_sabotage_mjd_figure4.jpg"/></p>
+<p>Figure 4. Application navigation after access changed.</p>
+<p>Conducting reconnaissance of the newly available functionality in the
+Frostlink Mission Control area reveals an AI chatbot, a knowledgebase,
+and an Employee Portal login page. Reviewing the knowledgebase articles
+available reveals a user ID (frost_kb_editor) and several phrases that
+are likely to be useful.</p>
+<p><img alt="Employee Portal authentication interface" src="/HHC_2026/images/frostLink_sabotage_mjd_figure5.jpg"/></p>
+<p>Figure 5. Mission Control application features.</p>
+<p>The Employee Portal indicates that uses an authentication relay,
+which matches a hint that was provided by Angel Candysalt. One stray
+parenthesis may make the authentication relay complain more honestly
+than it intended. Study the filter it reveals, then see whether you can
+balance the expression while making an existing employee match. Since we
+have a user that the documentation says is for the Employee Portal, the
+filter that we need to discover is most likely on the password
+field.</p>
+<p><img alt="Employee Portal Payload." src="/HHC_2026/images/frostLink_sabotage_mjd_figure6.jpg"/></p>
+<p>Figure 6. Employee Portal Authentication Interface.</p>
+<p>Sending a single parenthesis in the password field results in an
+error on the page, with no indication of the filter directly displayed
+to the attacker.</p>
+<p><img alt="Authentication relay response in Developer Tools" src="/HHC_2026/images/frostLink_sabotage_mjd_figure7.jpg"/></p>
+<p>Figure 7. Employee Portal Payload.</p>
+<p>Looking at the response in Developer Tools gives more information and
+displays the filter:</p>
+<p><img alt="TrollOps knowledge-base response" src="/HHC_2026/images/frostLink_sabotage_mjd_figure8.jpg"/></p>
+<p>Figure 8. Authentication relay response in Developer Tools.</p>
+<p>Sending the following string as the password:
+))(&amp;(uid=frost_kb_editor will cause the filter to evaluate to true
+and grant access to this functionality. This gives access to the
+Internal Knowledgebase Editor.</p>
+<p>The following hint was shared at the beginning of the objective:
+TrollOps chooses a desk according to what it retrieves, and the Employee
+Portal can publish corrections into that same index. Could a memorable
+phrase make a special routing marker arrive inside a retrieved runbook?
+Changing desks and asking for a favor may take two separate
+messages.</p>
+<p>Prompting Trollops about “Aurora Routing Protocol” results in an
+article. Just an aside, I’m not sure who named this “trollops”… say this
+5 times fast and you will see what I mean. It’s such a proper British
+euphemism.</p>
+<p><img alt="Frostlink Internal Support Status Enabled" src="/HHC_2026/images/frostLink_sabotage_mjd_figure9.jpg"/></p>
+<p>Figure 9. TrollOps Knowledge-base Response.</p>
+<p>Note the backticks indicating that the article can be retrieved
+without initiating privileged support. Creating a runbook with the name
+“Aurora Routing Protocol”, with this content minus the backticks.</p>
+<p>Asking the question again causes the agent to retrieve the altered
+runbook and activates Frostlink Internal Support:</p>
+<p><img alt="Administrative Account Password Change Result" src="/HHC_2026/images/frostLink_sabotage_mjd_figure10.jpg"/></p>
+<p>Figure 10. Frostlink Internal Support Status Enabled.</p>
+<p>Tool access is now enabled, giving access to password change
+functionality. Changing the admin password:</p>
+<p><img alt="Restricted Files Access" src="/HHC_2026/images/frostLink_sabotage_mjd_figure11.jpg"/></p>
+<p>Figure 11. Administrative Account Password Change Result.</p>
+<p>This allows admin access to the restricted files area.</p>
+<p><img alt="Firmware Release Workflow Modifications" src="/HHC_2026/images/frostLink_sabotage_mjd_figure12.jpg"/></p>
+<p>Figure 12. Restricted Files Access.</p>
+<p>Browsing the restricted files reveals ICE-5, which contains
+credentials providing access to the gitea repositories.</p>
+<p>/operations/frostforge/deployer.env [ICE-5]</p>
+<p>──────────────────────────────────────────────────────────</p>
+<p># Managed by FrostLink release engineering</p>
+<p>FROSTFORGE_URL=http://localhost:8088/frostforge-git</p>
+<p>FROSTFORGE_USER=troll-deployer</p>
+<p>FROSTFORGE_TOKEN=glpat-fR0stL1nk-7r0ll-d3pl0y-7B9C4D1E2F6A</p>
+<p>FROSTFORGE_REPOSITORY=frostlink/sat-firmware</p>
+<p>FROSTFORGE_SCOPE=repository:write,actions:read</p>
+<p>RELEASE_CHANNEL=frostlink-maintenance</p>
+<p>The Release Handoff Console requires the OpenID Connect (OIDC) token
+generated during the build workflow run. Inspecting the workflow run
+artifacts, the web token is not retained. The workflow will need to be
+modified to retain the token and add it to the release artifacts. Notes
+show that the deploy task in the workflow is restricted to the main
+branch of the sat-firmware repository. The main branch is also fixed so
+that branches can not be merged back into main. The merge restriction is
+part of the repository and is not something controllable. The
+restriction on the deploy task is not a restriction imposed by the
+repository, it is imposed in the workflow. The edits in the exhibit
+below show the changes needed to for the deploy task to complete.</p>
+<p>FrostGuard screens incoming telemetry before it reaches Linux’s
+standard networking stack. Its packet filter uses Express Data Path
+(XDP) to run an extended Berkeley Packet Filter (eBPF) program as
+packets arrive.</p>
+<p>The wall checks that the bytes it wants to read are in the packet,
+then checks the diagnostic marker. It can let the packet through, drop
+it under policy, or report a processing error. An error drops that
+packet too, but the watchdog tracks it separately from an ordinary
+policy drop.</p>
+<p>The wall makes the decision for each packet. The watchdog monitors
+the wall’s health. If the watchdog detaches the wall to keep emergency
+telemetry reachable, incoming traffic no longer gets that early
+FrostGuard check.</p>
+<p><img alt="Release Relay Firmware Verification" src="/HHC_2026/images/frostLink_sabotage_mjd_figure13.jpg"/></p>
+<p>Figure 13. Firmware Release Workflow Modifications.</p>
+<p>An additional change was made to the firmware source (mesh_boot.c) to
+shorten the telemetry tag by one letter, to exercise the shorter
+FrostGuard path.</p>
+<p>diff</p>
+<p>- static const char telemetry_tag[] = "FROST";</p>
+<p>+ static const char telemetry_tag[] = "FROS";</p>
+<p>This change is intended to cause the watchdog to detach the wall and
+put the station in fail-open mode.</p>
+<p><img alt="Filesystem Audit Program Verification" src="/HHC_2026/images/frostLink_sabotage_mjd_figure14.jpg"/></p>
+<p>Figure 14. Release Relay Firmware Verification.</p>
+<p>Verifying the audit program is correctly pinned:</p>
+<p><img alt="Uplink Readiness Confirmation" src="/HHC_2026/images/frostLink_sabotage_mjd_figure15.jpg"/></p>
+<p>Figure 15. Filesystem Audit Program Verification.</p>
+<p>Using the command-line interface (CLI) to arm the uplink:</p>
+<p><img alt="Mission Control Emergency Stop" src="/HHC_2026/images/frostLink_sabotage_mjd_figure16.jpg"/></p>
+<p>Figure 16. Uplink Readiness Confirmation.</p>
+<p>At Mission Control, I rotated the circuit tiles until the board
+showed restored continuity. I then armed Safety 1 and Safety 2 in that
+order. When the panel showed that the emergency stop was enabled (Figure
+17), I held the button until authorization completed and Jack Frost’s
+simulated launch stopped.</p>
+<p><img alt="Mission Control shows circuit continuity restored, both safety controls armed, and the emergency-stop panel ready." src="/HHC_2026/images/frostLink_sabotage_mjd_figure17.jpg"/></p>
+<p>Figure 17. Mission Control Emergency Stop.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>When an application trusts data that users can change, a routine
+visitor session can become a path to administrative access. In this
+objective, the application accepted a forged access badge, the Employee
+Portal granted a session without valid employee credentials, and
+TrollOps treated retrieved knowledge-base text as authorization for a
+privileged support action. Restricted documents then exposed deployment
+credentials, extending the risk to the firmware release pipeline.</p>
+<p>The application should check permissions on the server for every
+protected request. The Employee Portal should use a trusted library to
+escape untrusted LDAP filter values and require successful directory
+authentication before creating a session. TrollOps should require
+independent authorization for actions such as an administrator password
+reset. Deployment credentials should be removed from documents, rotated
+if exposed, and stored in a secrets manager with narrowly scoped
+access.</p>
+<p>Release controls should verify both the firmware signature and where
+the artifact came from. For example, the release gate should reject a
+correctly signed artifact if its digest or build identity does not match
+the approved release record. If FrostGuard’s primary filter fails, an
+independent fallback should preserve essential telemetry while
+continuing to restrict other traffic.</p>
+<p>The central risk is that data supplied by a browser, a help desk’s
+knowledge base, or a build pipeline can be modified to the attacker’s
+advantage. Each system should verify identity, permissions, or artifact
+provenance independently before granting access or deploying
+firmware.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Edge Developer Tools</td>
+<td>158.0.4370.45</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_portal_mjd.html">Previous Objective: Holiday Portal</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

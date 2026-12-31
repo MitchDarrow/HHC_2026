@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FrostLink Router</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/3d_printer_mjd.html">Previous Objective: 3D Printer</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: FrostLink Router</th>
+<th>Difficulty Level: 4/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Tangle Coalbox is working a case on a strange router in the King's
+Chamber. Get inside it, find out what it's been broadcasting, and enter
+the flag in your badge. The router opens after five completed challenges
+and a full chat with Tangle.</p>
+</td>
+<td><img src="/HHC_2026/images/frostLink_router_mjd_thumbnail.jpg" alt="FrostLink Router"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The objective required gaining a root shell on the FrostLink Ground
+Router (model FLGR-147) in the King's Chamber and recovering a flag from
+its proprietary wireless uplink traffic. The security analyst physically
+dumped the SPI NOR flash with a SOIC-8 clip and CH341A programmer,
+recovering the factory firmware image frostlink-fw-v2.2.3.bin intact
+with its custom 16-byte "FRST" header. Analysis of the extracted
+SquashFS filesystem showed that the bootloader's update validator
+checked only a payload length and CRC32 checksum, with its code-signing
+path silently disabled. The security analyst modified the root password
+hash inside the filesystem, repacked the SquashFS image with matching
+options, recomputed the header's length and CRC32 fields, and uploaded
+the forged image through the router's own HTTP firmware portal, which
+accepted it with no further authentication. Logging in over SSH with the
+planted password, the security analyst captured UDP traffic on the
+FrostLink Protocol (FLNK) port and decrypted it offline using an
+AES-256-CBC key found unprotected on disk, recovering a broadcast beacon
+message containing the flag frostlink{c0ld_w4r_in_the_c10uds}.</p>
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dumped firmware directly from the SPI flash chip using a SOIC-8 clip
+and CH341A programmer</td>
+<td>Collection</td>
+<td>T1591.004</td>
+<td>Gather Victim Org Information: Identify Roles (hardware/firmware
+reconnaissance via physical dump)</td>
+</tr>
+<tr class="even">
+<td>Modified firmware filesystem contents and recomputed length/CRC32 to
+pass the router's integrity check with no signature verification</td>
+<td>Persistence / Defense Evasion</td>
+<td>T1542.001</td>
+<td>Pre-OS Boot: System Firmware</td>
+</tr>
+<tr class="odd">
+<td>Uploaded the forged firmware image through the device's HTTP
+firmware portal, re-flashing the router with no re-authentication</td>
+<td>Initial Access</td>
+<td>T1195.003</td>
+<td>Supply Chain Compromise: Compromise Hardware Supply Chain</td>
+</tr>
+<tr class="even">
+<td>Captured and decrypted the router's AES-256-CBC-encrypted wireless
+uplink traffic using a key recovered from the filesystem</td>
+<td>Collection</td>
+<td>T1040</td>
+<td>Network Sniffing</td>
+</tr>
+</tbody>
+</table>
+
+
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The router's firmware management portal, reachable on the management
+IP over HTTP, displayed the currently installed firmware image and
+offered buttons to extract the running firmware or flash a new image
+(Figure 1). The portal's status panel also exposed the management
+address and showed that SSH and the satellite uplink were initially
+down, confirming that no shell access existed yet.</p>
+<p><img src="/HHC_2026/images/frostLink_router_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. FrostLink firmware portal, showing the installed
+factory firmware image and the Extract/Flash Firmware controls.</p>
+<p>To get a trustworthy copy of the firmware, the case was opened and
+the SOIC-8 clip of a CH341A programmer was attached to the SPI NOR flash
+chip (marked 25Q128, a Winbond W25Q128) on the board, with the target
+voltage set to 3.3 V to match the chip's rated supply (Figure 2).</p>
+<p><img src="/HHC_2026/images/frostLink_router_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. Field extraction bench with the SOIC-8 clip and CH341A
+programmer attached to the flash chip, voltage set to 3.3 V, prior to
+reading.</p>
+<p>Reading the flash produced a complete 16 MB dump beginning with the
+bytes "FRST," the magic value of a custom firmware header (Figure 3).
+Parsing that header against the dumped bytes showed a 16-byte structure:
+4 bytes of magic ("FRST"), a 4-byte little-endian payload length
+(12,326,486), a 4-byte little-endian CRC32 of the payload (0xb2716e05),
+and a 4-byte version field (1), followed at offset 0x10 by an
+XZ-compressed SquashFS v4.0 filesystem.</p>
+<p><img src="/HHC_2026/images/frostLink_router_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. Completed flash dump (16 MB), showing the start of the
+"FRST" firmware header bytes.</p>
+<p>Extracting the SquashFS filesystem (unsquashfs) and searching it for
+update-related logic located the validator at
+usr/libexec/validate_firmware_image and lib/upgrade/fwtool.sh. Static
+analysis of the validator showed that it checked only the header's magic
+value, payload length, and CRC32 before accepting an image; the
+OpenWrt-style signature-verification path (fwtool_check_signature /
+ucert) was present in the script but fell through silently whenever no
+signing key or REQUIRE_IMAGE_SIGNATURE setting was configured on the
+device, which was the case here. In practice, this meant any image with
+a correct magic, length, and CRC32 would be trusted, with no
+cryptographic authenticity check at all.</p>
+<p>With the validation logic understood, the root password hash in the
+extracted filesystem's /etc/shadow was replaced with a known MD5-crypt
+hash for the password frostlink123 (generated with openssl passwd -1).
+The filesystem was then repacked with mksquashfs using the same
+compression algorithm, block size, and flags as the original image
+(confirmed beforehand with unsquashfs -s), and its build timestamp was
+pinned to the original superblock's value so the rebuilt image would be
+as faithful as possible to the original. Running unsquashfs -lls against
+both the original and rebuilt images and diffing the listings confirmed
+the rebuild was metadata-identical: same permissions, ownership,
+symlinks, and the lone /dev/console device node, aside from the
+intentionally modified shadow entry.</p>
+<p>Reassembling the flashable image required writing a new 16-byte
+header in front of the repacked filesystem, with the length and CRC32
+fields recomputed over the new payload, as in:</p>
+<p>import struct, zlib<br/>
+payload = open('new_fs.squashfs', 'rb').read()<br/>
+length = len(payload)<br/>
+crc32 = zlib.crc32(payload) &amp; 0xffffffff<br/>
+header = b'FRST' + struct.pack('&lt;III', length, crc32, 1)<br/>
+open('frostlink-fw-patched.bin', 'wb').write(header + payload)</p>
+<p>The recomputed header reported a new payload length of 12,386,304
+bytes and a new CRC32 of 0x03d33cbd, reflecting the slightly larger
+repacked filesystem. The patched image was uploaded through the portal's
+"Flash Firmware" control shown in Figure 1; the device accepted it on
+the strength of the magic/length/CRC32 check alone and rebooted on the
+modified image with no re-authentication or cryptographic
+verification.</p>
+<p>Once the router had rebooted, SSH to its management address succeeded
+using the planted root password, confirming full code execution on the
+gateway via its Dropbear SSH server (Figure 4).</p>
+<p><img src="/HHC_2026/images/frostLink_router_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. SSH login to the FrostLink Ground Router as root, using
+the password planted in the patched firmware image.</p>
+<p>From the shell, /opt/frostlink/ contained the proprietary FrostLink
+Protocol (FLNK) implementation and its key material: frostlink_proto.py
+defined a 32-byte packet header (magic "FLNK", version, message type,
+timestamp, and a 16-byte IV) followed by AES-256-CBC, PKCS#7-padded
+ciphertext wrapping a JSON payload, while uplink.key held the raw
+32-byte AES key in the clear and satellite.conf confirmed the
+uplink/downlink wireless interfaces and the protocol's listening port
+(Figure 5).</p>
+<p><img src="/HHC_2026/images/frostLink_router_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Shell session on the router listing /opt/frostlink/ and
+displaying satellite.conf, confirming the uplink/downlink interfaces and
+listening port.</p>
+<p>Running tcpdump on the uplink interface (wlan0) while filtering for
+UDP port 9477 captured a short sequence of FLNK packets. Decrypting them
+offline with the recovered AES key, using frostlink_proto.py's own
+decode routine, showed that five of the captured packets were routine
+telemetry (position, signal strength, and target counts) addressed to
+individual clients, while one packet was a message type 0x03 beacon
+broadcast to the special recipient "ALL." Its decrypted JSON payload
+carried a directive field containing the flag
+frostlink{c0ld_w4r_in_the_c10uds}, which was submitted to complete the
+objective.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The central weakness in this objective was that firmware integrity
+was enforced purely through a CRC32 checksum embedded in the image's own
+header, with no cryptographic signature covering either the header or
+the payload. A CRC32 is designed to catch accidental bit errors, not to
+resist deliberate tampering: anyone able to modify the filesystem can
+trivially recompute a matching length and checksum, as demonstrated
+here, and the device has no way to distinguish a vendor-issued image
+from one forged by an attacker. The signature-verification hook that
+would normally close this gap (fwtool_check_signature / ucert) existed
+in the update tooling but was never configured with a signing key or an
+enforcement flag, so it silently passed every image regardless of
+origin, a configuration failure that fully defeated an
+otherwise-available control.</p>
+<p>This gap was compounded by an unauthenticated firmware-upload
+interface on the management HTTP portal and by a static, plaintext AES
+key shared across the entire wireless fleet, which together turned a
+single forged-image upload into both a persistent root compromise and a
+passive, fleet-wide decryption capability for all broadcast and unicast
+traffic. Mitigating this class of risk requires enforcing cryptographic
+signature verification (for example, RSA- or Ed25519-signed manifests)
+on every firmware image before it is flashed, with signing enforced
+rather than optional; restricting and authenticating the firmware-update
+interface; and replacing the shared static key with per-device,
+rotatable key material that is not stored in the clear on the
+filesystem. Secure boot and flash read-back protection would further
+raise the cost of the physical extraction step that started this entire
+chain.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CH341A SPI flash programmer + SOIC-8 clip</td>
+<td>N/A (hardware)</td>
+</tr>
+<tr class="even">
+<td>flashrom</td>
+<td>1.8</td>
+</tr>
+<tr class="odd">
+<td>binwalk</td>
+<td>3.1.0</td>
+</tr>
+<tr class="even">
+<td>unsquashfs / mksquashfs (squashfs-tools)</td>
+<td>4.7.5</td>
+</tr>
+<tr class="odd">
+<td>strings</td>
+<td>2.47 (GNU Binutils)</td>
+</tr>
+<tr class="even">
+<td>Ghidra</td>
+<td>12.1.4</td>
+</tr>
+<tr class="odd">
+<td>Python (zlib/struct for CRC32 header recomputation;
+frostlink_proto.py for FLNK decoding)</td>
+<td>3.15.3</td>
+</tr>
+<tr class="even">
+<td>OpenSSL (openssl passwd -1)</td>
+<td>4.0.0</td>
+</tr>
+<tr class="odd">
+<td>tcpdump</td>
+<td>4.99.7</td>
+</tr>
+<tr class="even">
+<td>Dropbear SSH client</td>
+<td>2026.95</td>
+</tr>
+<tr class="odd">
+<td>nmap</td>
+<td>7.993</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/3d_printer_mjd.html">Previous Objective: 3D Printer</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

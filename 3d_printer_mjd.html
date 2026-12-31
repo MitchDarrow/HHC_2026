@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>3D Printer</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/santas_game_of_ice_mjd.html">Previous Objective: Santa's Game of Ice</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: 3D Printer</th>
+<th>Difficulty Level: 4/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p><em>Help Piney Sappington in the Subterranean Chamber stop a print
+farm that won't stop printing. Its admin panel is locked behind
+two-factor authentication (2FA), and the emergency stop is behind
+that.</em></p>
+</td>
+<td><img src="/HHC_2026/images/3d_printer_mjd_thumbnail.jpg" alt="3D Printer"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The 3D Printer objective centered on HomeForge, an industrial
+print-farm dashboard whose administrative functions and emergency-stop
+control were gated behind a login and a one-time multi-factor
+authentication (MFA) code. The investigation began by locating a hidden
+"MFA" device in the fleet, whose live video feed exposed a photographed
+sticky note bearing credentials for a restricted maintenance panel. That
+panel in turn exposed a downloadable USB diagnostic packet capture,
+which was decoded keystroke-by-keystroke to recover the credentials for
+the dashboard's administrative login. A parallel reverse-engineering
+effort against the printer firmware binary uncovered an undocumented
+application programming interface (API) route table, hardcoded network
+and Wi-Fi configuration, and a header-spoofing flaw that bypassed an
+internal-network IP allowlist. Using the recovered administrative
+credentials and a one-time MFA code reconstructed from data embedded in
+the packet capture, the team authenticated to the admin panel and
+triggered the emergency stop, halting the runaway print farm.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Discovered maintenance login credentials photographed in a sticky
+note visible on an exposed video feed</td>
+<td>Credential Access</td>
+<td>T1552.001</td>
+<td>Unsecured Credentials: Credentials In Files</td>
+</tr>
+<tr class="even">
+<td>Decoded USB HID keyboard reports from a diagnostic packet capture to
+recover typed login credentials</td>
+<td>Credential Access</td>
+<td>T1056.001</td>
+<td>Input Capture: Keylogging</td>
+</tr>
+<tr class="odd">
+<td>Extracted strings from the printer firmware binary to enumerate
+undocumented /api/ routes not exposed by the dashboard UI</td>
+<td>Reconnaissance</td>
+<td>T1592.002</td>
+<td>Gather Victim Host Information: Software</td>
+</tr>
+<tr class="even">
+<td>Bypassed the /api/feed IP allowlist by supplying forged
+X-Forwarded-For / X-Real-IP headers</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="odd">
+<td>Authenticated to the restricted admin panel using recovered
+credentials and a reconstructed MFA code</td>
+<td>Initial Access</td>
+<td>T1078</td>
+<td>Valid Accounts</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The HomeForge dashboard (Figure 1) listed four active printers
+(Printer1 to Printer4) alongside a fifth device labeled "MFA," located
+at the Security Operations Center and shown with a status of "stalled."
+This device was not referenced anywhere in the dashboard's visible
+navigation, and its presence hinted that a hidden device might expose
+its own camera feed.</p>
+<p><img src="/HHC_2026/images/3d_printer_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. HomeForge dashboard listing Printer1 to Printer4 and
+the hidden MFA device.</p>
+<p>Selecting "View Live Feed" on the MFA device loaded a static video
+file, /static/Maintenance.mp4. A frame of that feed showed a 3D-printed
+figurine placed in front of a handwritten index card (Figure 2) reading
+"User: maintenance" and "Password: t3T9cBZ8X7vmh3JP," with a note to
+"Add to my password manager later," a physical-security lapse that left
+working credentials in plain view of anyone who could reach the camera
+feed.</p>
+<p><img src="/HHC_2026/images/3d_printer_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. Maintenance credentials photographed on a sticky note
+visible in the MFA device's live feed.</p>
+<p>Logging into the Maintenance panel with the recovered credentials
+(maintenance / t3T9cBZ8X7vmh3JP) granted access to a restricted control
+page for the MFA device (Figure 3). The panel displayed "Power ON" and
+"Power OFF" controls, noted that maintenance operations were restricted
+to the internal network, and offered a link to download a USB diagnostic
+capture, a direct match for the hint that "whatever passes over its
+wires can be captured."</p>
+<p><img src="/HHC_2026/images/3d_printer_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. Maintenance panel for the MFA device, with Power ON/OFF
+controls and a link to download the USB diagnostic capture.</p>
+<p>The downloaded file, MFA.pcapng (approximately 26 megabytes), was a
+usbmon capture rather than a network capture, consistent with a USB
+keyboard or camera attached to the MFA device. Filtering the capture
+isolated a short sequence of 60 USB Human Interface Device (HID)
+keyboard reports, a count consistent with someone typing a brief
+username and password. Each 8-byte boot-protocol report was decoded in
+order (no Shift key was held, simplifying the mapping of scan codes to
+characters), yielding the keystroke sequence:
+p-r-i-n-t-a-d-n-i-n-[Backspace]-m-[Tab]-p-5-4-s-a-2-m-v-h-l-q-g-k-x-j-1-[Enter].
+Replaying the backspace against the buffer showed the user typed
+"printadnin," deleted the final character, and typed "m," producing a
+username of printadnim, an apparent typo of printadmin in which the
+operator transposed the final two letters and the correction did not
+fully fix it. The Tab key moved focus to a second field, into which
+p54sa2mvhlqgkxj1 was typed cleanly as the password, followed by Enter to
+submit the form.</p>
+<p>Submitting printadnim / p54sa2mvhlqgkxj1 to the dashboard's
+/maintenance login (mirroring the exact credentials the operator had
+typed, typo included) succeeded and advanced to an MFA verification step
+requiring a one-time code from a printed hardware token (Figure 4).</p>
+<p><img src="/HHC_2026/images/3d_printer_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. MFA Verification prompt reached after authenticating
+with the credentials recovered from the USB capture.</p>
+<p>The same USB diagnostic capture contained tool-path/telemetry data
+that could be used to reproduce the expected one-time MFA value; working
+through this data yielded the code 7694-3018. Submitting this code to
+the MFA Verification form completed authentication to the administrative
+panel and engaged the emergency stop, halting the runaway print farm
+(Figure 5). The resulting confirmation page reported "Emergency Stop
+Engaged," with all print operations terminated and the shutdown
+attributed to user mjdarrow.</p>
+<p><img src="/HHC_2026/images/3d_printer_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Emergency stop confirmation after successful
+authentication and MFA verification.</p>
+<p>In parallel with the credential-recovery path above, the team
+performed static analysis of a leaked firmware image,
+firmware_arm.1.2.4.bin, a stripped, statically linked 32-bit ARM ELF
+(Executable and Linkable Format) binary associated with the HomeForge
+print farm. Running readelf -S against the binary mapped out its section
+table, and strings -n 4 pulled every printable run of four or more
+characters; cross-referencing each string's file offset against the
+section table separated genuine application strings in .rodata and .data
+from incidental byte patterns in the compiled .text code. This process
+surfaced a six-entry, null-terminated route table at offset 0x67CFF,
+naming /api/devicelist, /api/pause, /api/abort, /api/print, /api/feed,
+and /api/status, none of which the dashboard's own JavaScript ever
+called. Probing these routes against the live server found
+/api/devicelist to be completely unauthenticated and to disclose the
+hidden Maintenance device omitted from the dashboard's HTML; /api/pause
+and /api/abort to be gated by an internal-network IP allowlist that
+correctly rejected spoofed forwarding headers; and /api/feed to accept a
+forged X-Forwarded-For, X-Real-IP, X-Client-IP, or True-Client-IP header
+with any value at all, bypassing its allowlist check entirely.</p>
+<p>Further analysis of the writable .data segment (offset 0x90248 to
+0x911AC) recovered a hardcoded device/network configuration structure
+listing the internal IP addresses of Printer-A (192.168.1.10), Printer-B
+(192.168.1.11), and the unit itself (192.168.1.50), as well as the
+operational Wi-Fi network name and password (OrbitalWorkshopWiFi /
+SuperSecret123). These values, tested against the maintenance and admin
+login forms, did not themselves grant panel access and were determined
+to be Wi-Fi credentials only. A 124-byte block of high-entropy data
+adjacent to this structure was hypothesized to be a Time-based One-Time
+Password (TOTP, RFC 6238) seed; candidate codes generated from it across
+multiple hash algorithms and digit lengths were tested against the live
+MFA prompt without success, and its purpose was not conclusively
+established. A single literal URL found elsewhere in the binary was
+identified as stock glibc boilerplate unrelated to the application.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective illustrated how a chain of individually minor lapses
+can combine into a complete authentication bypass. The root cause was
+the exposure of live credentials through a physical artifact: an
+operator's handwritten password, intended as a temporary note "to add to
+the password manager later," was captured on camera and left reachable
+through a feed that itself was never meant to be discoverable. A hidden
+device omitted from the dashboard's visible UI is not a substitute for
+authentication or access control, and in this case the device's
+existence was trivially recoverable both by browsing to its feed and by
+querying the unauthenticated /api/devicelist endpoint discovered in the
+firmware.</p>
+<p>The firmware itself compounded the problem. Distributing a binary
+that embeds an undocumented API route table, internal IP topology, and
+shared Wi-Fi credentials gives any party who downloads the firmware (a
+changelog page, in this case) a ready-made map of the internal network
+and its control surface: security that depends on obscurity rather than
+genuine access control. The /api/feed allowlist bypass is a textbook
+illustration of why client-supplied headers such as X-Forwarded-For must
+never be trusted for authorization decisions unless they are set by a
+trusted, controlled proxy; the fix is to authenticate and authorize at
+the network or application layer using verifiable identity, not by
+inspecting headers an attacker fully controls.</p>
+<p>Finally, recovering login credentials from a USB packet capture that
+the maintenance panel itself offered for download underscores that
+diagnostic or support tooling can leak just as much sensitive material
+as a network capture. Organizations should treat captured peripheral
+traffic, like network traffic, as sensitive, should avoid typing
+credentials in any session that may be logged or recorded, and should
+rotate any credential that is suspected to have been exposed through a
+monitoring artifact, a support capture, or a publicly distributable
+firmware image.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web browser (HomeForge dashboard, Maintenance panel, MFA
+Verification form)</td>
+<td>Google Chrome 159</td>
+</tr>
+<tr class="even">
+<td>strings</td>
+<td>GNU Binutils 2.47</td>
+</tr>
+<tr class="odd">
+<td>readelf</td>
+<td>GNU Binutils 2.47</td>
+</tr>
+<tr class="even">
+<td>Wireshark / tshark (USB packet capture analysis)</td>
+<td>Wireshark 5.0.1</td>
+</tr>
+<tr class="odd">
+<td>Python (USB HID keystroke decoding)</td>
+<td>Python 3.15.3</td>
+</tr>
+<tr class="even">
+<td>curl (API endpoint and header-spoofing testing)</td>
+<td>curl 8.24.0</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/santas_game_of_ice_mjd.html">Previous Objective: Santa's Game of Ice</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

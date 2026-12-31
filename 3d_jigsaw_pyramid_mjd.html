@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>3D Jigsaw Pyramid</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/the_shared_responsibility_sorting_game_mjd.html">Previous Objective: The Shared Responsibility Sorting Game</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: 3D Jigsaw Pyramid</th>
+<th>Difficulty Level: 2/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Eve Snowshoes in the Subterranean Chamber is building the pyramid's
+scale model, all nine layers of it. The last layer's timer isn't fair.
+Help finish it anyway.</p>
+</td>
+<td><img src="/HHC_2026/images/3d_jigsaw_pyramid_mjd_thumbnail.jpg" alt="3D Jigsaw Pyramid"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This objective centered on a browser-based pyramid-building game
+whose results were authenticated with a client-side HMAC signature and
+whose final, nine-layer level carried a timer that appeared impossible
+to beat honestly. Two hints pointed toward the actual solution path: the
+code that signs a result has to ship to the browser in some form, and a
+source map accompanying the production bundle exposed the original,
+unobfuscated game script, including a hardcoded signing key and the
+exact signing algorithm. Separately, the level's timeout was shown to be
+a deterministic function of the pyramid's block count, which meant the
+maximum valid elapsed time could be calculated rather than waited out.
+Combining these two findings, a console function was built to
+independently construct a correctly signed result for level nine using
+an elapsed time one millisecond under the calculated timeout, while the
+game's own internal speedrun event was used purely to assemble the
+pyramid's blocks instantly. The resulting payload was submitted directly
+to the results endpoint and was accepted by the server as a valid
+completion.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+<tr class="odd">
+<th>Reviewed the production JavaScript bundle's source map to recover
+the unobfuscated game script, including the client-embedded HMAC signing
+key.</th>
+<th>Credential Access</th>
+<th>T1552.001</th>
+<th>Unsecured Credentials: Credentials In Files</th>
+</tr>
+<tr class="header">
+<th>Invoked the game's internal pyramid-speedrun event handler from the
+browser console to auto-assemble a 9-level pyramid instantly.</th>
+<th>Execution</th>
+<th>T1059.007</th>
+<th>Command and Scripting Interpreter: JavaScript</th>
+</tr>
+<tr class="odd">
+<th>Computed a validly signed level-result payload using the recovered
+key and a calculated elapsed time one millisecond under the timer's
+maximum, then submitted it directly to the results API.</th>
+<th>Credential Access</th>
+<th>T1606</th>
+<th>Forge Web Credentials</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>Two hints accompanied the objective. The first noted that the code
+that signs a result has to run somewhere the browser can reach, which
+means it has to ship somewhere the browser can read, and pointed toward
+source maps and bundled files. The second observed that if a timer looks
+impossible, it probably is by design, and suggested looking at what
+happens after a level ends rather than trying to beat the countdown,
+with a hint that there might be a way to slow things down. Together
+these pointed to two separate pieces of the solution: the source map
+exposing the original, unobfuscated JavaScript, including the secret
+used to sign a result, and the pyramid's timer establishing the maximum
+valid elapsed time, with the useful value being one millisecond below
+that timeout.</p>
+<p>The first step was recovering the signing logic. The production
+bundle ended with a reference to game.bundle.js.map, and downloading
+that source map revealed the original game.js, including a hardcoded
+secret and the function used to sign a submitted result:</p>
+<p>const RESULT_SIGNING_KEY = "Pr377ySur37hisIsS3cur3";<br/>
+<br/>
+async function createResultSignature(level, elapsedMs) {<br/>
+const encoder = new TextEncoder();<br/>
+const keyData = encoder.encode(RESULT_SIGNING_KEY);<br/>
+const payload = encoder.encode(`${level}:${elapsedMs}`);<br/>
+const cryptoKey = await crypto.subtle.importKey(<br/>
+"raw", keyData, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]<br/>
+);<br/>
+const signatureBuffer = await crypto.subtle.sign("HMAC", cryptoKey,
+payload);<br/>
+return Array.from(new Uint8Array(signatureBuffer), byte =&gt;
+byte.toString(16).padStart(2, "0")).join("");<br/>
+}</p>
+<p><em>Exhibit 1: Signing logic recovered from the production bundle's
+source map, showing the hardcoded HMAC key and the function that signs
+level:elapsedMs.</em></p>
+<p>This established that a submitted result's signature was simply
+HMAC-SHA256 computed with the key "Pr377ySur37hisIsS3cur3" over the
+message "level:elapsedMs". For example, level 4 with an elapsedMs of
+149999 produced a specific, reproducible signature value, confirming
+that the signature could be independently constructed outside the game
+entirely, for any level and any elapsed time, as long as the correct key
+was used.</p>
+<p>The second step was defining a console function to independently
+construct and submit a signed result, rather than relying on the game's
+own submission path:</p>
+<p>async function submitResult(level, elapsedMs) {<br/>
+const encoder = new TextEncoder();<br/>
+const key = await crypto.subtle.importKey(<br/>
+"raw", encoder.encode("Pr377ySur37hisIsS3cur3"), { name: "HMAC", hash:
+"SHA-256" }, false, ["sign"]<br/>
+);<br/>
+const signatureBuffer = await crypto.subtle.sign("HMAC", key,
+encoder.encode(`${level}:${elapsedMs}`));<br/>
+const signature = Array.from(new Uint8Array(signatureBuffer), byte =&gt;
+byte.toString(16).padStart(2, "0")).join("");<br/>
+const payload = { level, elapsedMs, signature };<br/>
+const response = await fetch("/api/level-result", {<br/>
+method: "POST",<br/>
+headers: { "Content-Type": "application/json" },<br/>
+body: JSON.stringify(payload)<br/>
+});<br/>
+return response;<br/>
+}</p>
+<p><em>Exhibit 2: Console function defined in Chrome DevTools to build
+and submit a result signed with the recovered key, independent of the
+game's own code path.</em></p>
+<p>The third step used the game's own built-in auto-builder rather than
+physically assembling the pyramid by hand. The recovered source also
+exposed an event listener, window.addEventListener("pyramid-speedrun",
+(event) =&gt; { runSpeedrun(event?.detail?.levels); }), which ultimately
+called an internal autoBuildCurrentPyramid function. Dispatching
+window.dispatchEvent(new CustomEvent("pyramid-speedrun", { detail: {
+levels: 9 } })) physically assembled a complete 9-level pyramid
+instantly using the game's own code. Because this automatic build and
+its own, too-fast result submission triggered the game's built-in
+anti-cheat check and returned a "cheating is not allowed" message, that
+message was simply dismissed; the actual goal was not to rely on the
+auto-builder's own submission, but to submit a separately and correctly
+signed result afterward.</p>
+<p>The fourth step was determining the correct elapsed time. The game
+computed its timeout as blockCount multiplied by 5 seconds, where a
+pyramid of n levels contains 1 squared plus 2 squared through n squared
+blocks. For a 9-level pyramid, 1 squared plus 2 squared through 9
+squared totals 285 blocks, giving a timeout of 285 times 5, or 1,425
+seconds, equal to 1,425,000 milliseconds. The winning value was exactly
+one millisecond under that boundary, 1,424,999 milliseconds. A smaller,
+4-level pyramid was used first as a proof of concept: 1 squared plus 2
+squared plus 3 squared plus 4 squared totals 30 blocks, giving a timeout
+of 150,000 milliseconds, and a submitted elapsedMs of 149,999 was
+confirmed accepted with a success response from the server before the
+same approach was repeated at level 9.</p>
+<p>The full level-9 procedure combined all four steps: the
+submitResult() function was loaded into the console; the
+pyramid-speedrun custom event was dispatched with levels set to 9 to
+auto-assemble the pyramid; the expected "cheating is not allowed"
+message generated by the auto-builder's own too-fast completion was
+dismissed; and submitResult(9, 1424999) was then called, which computed
+the HMAC-SHA256 signature over "9:1424999" using the recovered key and
+submitted level 9, elapsedMs 1424999, and the computed signature to the
+results endpoint. The server accepted this result as a valid
+completion.</p>
+<p>The two hints mapped cleanly onto this path: the first pointed to the
+source map exposing the original source and the supposedly secret
+browser-side signing key, and the second meant that the winning
+elapsedMs value was derived from the game's own maximum-timer
+calculation rather than from actually waiting out the countdown. The
+distinction between finishing a level and submitting a result was also
+central: the built-in pyramid-speedrun path could be used purely to
+assemble the pyramid's blocks, while a separately and correctly signed
+value was submitted to the results endpoint. The key finding was not how
+to physically assemble 285 blocks within 23 minutes and 45 seconds, but
+how the browser constructed the result that the server considered
+valid.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>Client-side code and state cannot be trusted as a security boundary;
+anything delivered to the browser can potentially be inspected,
+instrumented, or manipulated. In this challenge, the application
+embedded its HMAC signing key directly in client-side JavaScript.
+Although the production bundle was obfuscated, the accompanying source
+map exposed the original source and made the signing implementation and
+key readily recoverable.</p>
+<p>Because the client controlled both the level and elapsed-time values
+and possessed the key required to sign them, it could generate
+apparently valid results without performing the intended gameplay.
+Sensitive signing keys and authoritative validation logic should remain
+server-side; the server should independently determine or validate
+security-relevant state, such as challenge start time, completion time,
+progression, and acceptable results, rather than relying on values
+supplied and authenticated entirely by the browser.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+<tr class="odd">
+<th>Google Chrome DevTools (Sources panel, Console)</th>
+<th>159.0.8154.112 (Chrome Stable)</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/the_shared_responsibility_sorting_game_mjd.html">Previous Objective: The Shared Responsibility Sorting Game</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

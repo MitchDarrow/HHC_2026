@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DTMF</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/cli_whetstone_mjd.html">Previous Objective: CLI Whetstone</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: DTMF</th>
+<th>Difficulty Level: 5/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Shifty McShuffles on the Castle Approach had a noisy train station
+recording and a hunch there was a PIN hiding in it. The task was to find
+the eight digits and enter them into the badge.</p>
+</td>
+<td><img src="/HHC_2026/images/dtmf_mjd_thumbnail.jpg" alt="DTMF"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The objective was to recover an eight-digit PIN hidden inside a noisy
+train-station audio recording using DTMF (Dual-Tone Multi-Frequency)
+signaling, the same paired-tone scheme used by telephone keypads. The
+recording's background noise masked a short burst of keypad tones
+occurring only between roughly 62 and 66 seconds into the 98-second
+clip. By isolating that window with a spectrogram tool and band-pass
+filtering, each tone pair was matched against the standard DTMF
+frequency table to recover the digits <strong>4 1 6 6 2 8 9 0</strong>,
+which were then entered into the badge to satisfy the objective.</p>
+<table>
+<colgroup>
+<col style="width: 28%"/>
+<col style="width: 22%"/>
+<col style="width: 16%"/>
+<col style="width: 34%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Decoding a hidden PIN from DTMF tones embedded in a noisy audio
+recording</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A: signal analysis puzzle, no adversarial technique</td>
+</tr>
+</tbody>
+</table>
+
+
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The train-station recording was loaded into a free online spectrogram
+and audio-decoding tool (AudioCipher Spectrogram) to visualize its
+frequency content over time. Because the DTMF tones were buried under
+ambient station noise, a band-pass filter was applied and each candidate
+tone's energy was compared against the surrounding noise floor to
+confirm genuine keypad presses rather than background artifacts.</p>
+<p>Eight tone bursts were identified between approximately 62.1 and 65.8
+seconds into the recording. Each burst consisted of a low-frequency tone
+and a high-frequency tone starting simultaneously, consistent with
+standard DTMF keypad signaling. The measured frequency pairs and their
+corresponding digits are shown below:</p>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Time (s)</strong></th>
+<th><strong>Low Tone</strong></th>
+<th><strong>High Tone</strong></th>
+<th><strong>Digit</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>62.1</td>
+<td>770 Hz</td>
+<td>1209 Hz</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>62.7</td>
+<td>697 Hz</td>
+<td>1209 Hz</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>63.2</td>
+<td>770 Hz</td>
+<td>1477 Hz</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>63.7</td>
+<td>770 Hz</td>
+<td>1477 Hz</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>64.3</td>
+<td>697 Hz</td>
+<td>1336 Hz</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>64.8</td>
+<td>852 Hz</td>
+<td>1336 Hz</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>65.3</td>
+<td>852 Hz</td>
+<td>1477 Hz</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>65.8</td>
+<td>941 Hz</td>
+<td>1336 Hz</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The two consecutive '6' digits (at 63.2 s and 63.7 s) were confirmed
+as separate, intentional key presses rather than a single sustained
+tone, since a clear gap in the signal was observed between approximately
+63.45 and 63.68 seconds. A brief 770 Hz tone detected near 65.6 seconds
+had no matching high-frequency partner and was discounted as noise
+rather than a valid ninth digit. This yielded exactly eight digits:
+<strong>4 1 6 6 2 8 9 0</strong>, which were entered into the badge as
+the PIN to complete the objective.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective centered on signal analysis rather than a system
+vulnerability: DTMF tone pairs, originally designed for touch-tone
+telephone keypad signaling, can be embedded in or recorded alongside
+ordinary audio and later recovered through spectrographic analysis. The
+exercise illustrates that sensitive values (such as a PIN) communicated
+as in-band audio tones are not inherently confidential: anyone able to
+capture the audio can, with the appropriate frequency-analysis tooling,
+decode the transmitted digits, even when the signal is deliberately
+obscured by background noise.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/cli_whetstone_mjd.html">Previous Objective: CLI Whetstone</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

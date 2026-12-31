@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Holiday Portal</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/frostLink_router_mjd.html">Previous Objective: FrostLink Router</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Holiday Portal</th>
+<th>Difficulty Level: 4/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Alabaster Snowball in the Passageway needs the rogue AI in the portal
+chambers put in its place. Bring a friend to learn the chambers
+together, but only a daring solo run through the final chamber completes
+the expedition.</p>
+</td>
+<td><img src="/HHC_2026/images/holiday_portal_mjd_thumbnail.jpg" alt="Holiday Portal"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The Holiday Portal objective was a co-operative, physics-based portal
+puzzle game spanning nine levels, culminating in a solo boss encounter
+against a rogue AI guardian. The security analyst's movement was gated
+by a "ghost" (spectral transparency) variable that the in-game console
+only permitted to be set between 0.00 and 0.35, which was insufficient
+to pass safely through several obstacles. Using the ReClass.NET
+memory-analysis tool attached to the running game process, the security
+analyst located the ghost value in process memory and overwrote it
+directly to 0.95, bypassing the console's enforced range and enabling
+reliable no-clip movement through walls and gateways across all nine
+levels. Along the way, the security analyst also encountered a separate
+puzzle terminal, the 3D Jigsaw Pyramid, whose web-based client exposed
+its result-signing secret in a leaked JavaScript source map; the
+security analyst used that secret, together with the game's own internal
+auto-build event, to forge and submit a validly signed,
+legitimately-timed completion result for the pyramid's hardest (ninth)
+layer. Both the rogue AI and the pyramid were subdued, satisfying the
+Holiday Portal objective.</p>
+<table>
+<colgroup>
+<col style="width: 27%"/>
+<col style="width: 20%"/>
+<col style="width: 25%"/>
+<col style="width: 27%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Recovered the pyramid game's embedded HMAC result-signing key from a
+publicly served JavaScript source map</td>
+<td>Credential Access</td>
+<td>T1552.001</td>
+<td>Unsecured Credentials: Credentials In Files</td>
+</tr>
+<tr class="even">
+<td>Used the recovered key to forge a correctly signed, boundary-timed
+result payload and submitted it directly to the server's results
+API</td>
+<td>Impact</td>
+<td>T1565.002</td>
+<td>Data Manipulation: Transmitted Data Manipulation</td>
+</tr>
+</tbody>
+</table>
+
+
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The security analyst launched the Holiday Portal client, a co-op
+portal adventure, entered a security analyst name, and created a room to
+begin the session (Figure 1).</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. Holiday Portal title and room-creation screen.</p>
+<p>Movement within the game used WASD to travel, Space to rise, Ctrl to
+descend, and Shift to sprint. The security analyst noted that these
+movement controls only responded once an on-screen maintenance console
+was closed. The game also exposed a developer console command, ghost,
+used to view or set the security analyst's spectral transparency: a
+value of 0.00 represented solid footing, while higher values allowed the
+security analyst to pass through portals and certain obstacles. The
+console itself restricted this value to a range of 0.00 to 0.35, which
+proved too low to safely traverse some of the level geometry.</p>
+<p>To exceed that restriction, the security analyst identified the
+running game process (Holiday Portal, PID 35600) and attached
+ReClass.NET, a memory-scanning and reverse-engineering tool, to it. A
+first scan for the known value 0.35 (double-precision, 8 bytes) returned
+a single matching address, 000003B007D04B78 (Figure 2).</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. ReClass.NET scanner locating the ghost value in process
+memory at address 000003B007D04B78.</p>
+<p>The security analyst added that address to a custom class in
+ReClass.NET's memory-view panel, set its type to Double, and edited the
+value directly to 0.95 (Figure 3), a value well outside the console's
+permitted 0.00 to 0.35 range.</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. ReClass.NET memory view with the Double field at
+000003B007D04B78 set to 0.950.</p>
+<p>Re-querying the in-game console confirmed that the overwrite had
+taken effect: the reported current ghost value was 0.95, even though the
+console continued to advertise its own nominal range of 0.00 to 0.35
+(Figure 4). With ghost mode fixed at 0.95, the security analyst could
+pass through solid walls and portal gateways at will, and could set it
+back to 0.0 when solid footing was needed near an exit. Because the
+ghost variable's memory address changed with every new level, the
+scan-and-edit procedure had to be repeated after each level
+transition.</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. In-game console confirming the modified ghost value of
+0.95 against its nominal 0.00 to 0.35 range.</p>
+<p>Using this technique, the security analyst cleared the game's nine
+levels. In Level 1 (First Steps) and Level 2 (Long Way Down), ghost mode
+was used to cross open gaps and drop-offs that would otherwise require
+portals. Level 3 (Hold the Door) and Level 4 (Moving Day) were similarly
+crossed by phasing through doors and moving platforms, and Level 5 (Leap
+of Faith) was crossed by phasing directly over the hazard rather than
+timing a jump.</p>
+<p>Level 6 (Turret Trouble) introduced two sentry turrets that only
+detected the security analyst while in normal (non-ghost) mode, defined
+as a ghost value below 0.35. The level also required the security
+analyst to return to normal mode in order to open the exit, while a
+guardian stationed at the exit otherwise blocked departure. The security
+analyst passed the second turret while in ghost mode, moved behind a
+rock for cover, dropped out of ghost mode once outside the turret's
+sensor range, and then sprinted (Shift+W) through the exit portal before
+the guardian could react. The level's two guardians were defeated using
+the same mechanic later refined for the final boss: each guardian's own
+rocket launchers could be baited into firing at the security analyst
+and, on a successful hit, would knock one of the guardian's eyes loose;
+all three of a guardian's eyes had to be knocked down and then collected
+and fed into an incinerator to fully disable it.</p>
+<p>Level 7 (Bouncing Crystals) required guiding a crystal sphere into
+its matching catcher using security analyst-placed portals, rather than
+chasing the sphere through the chamber; a powered lift confirmed each
+successful delivery, and the security analyst located and powered a
+second crystal-and-catcher pair elsewhere in the maze. Level 8 (The
+Gauntlet) was completed by catching the crystal and pushing a box onto a
+pressure platform.</p>
+<p>Level 9 was the Boss Fight, fought solo per the objective's
+requirement. The guardian's three rocket launchers each fired along a
+fixed red targeting line; the security analyst used ghost mode to float
+into position directly on one of those lines just outside a launcher's
+firing range, then dropped out of ghost mode so that gravity pulled the
+security analyst into the launcher's line of fire. The resulting hit
+knocked the launcher's eye loose. This was repeated for all three
+launchers, after which the security analyst collected the three fallen
+eyes, fed them into the incinerator, and rode a lift to the level's
+final portal, defeating the rogue AI and completing the Holiday Portal
+game.</p>
+<p>While exploring the portal chambers, the security analyst also
+encountered a second, independent puzzle: the 3D Jigsaw Pyramid,
+overseen by the non-security analyst character Eve Snowshoes in a
+subterranean ice chamber (Figures 5 and 6). This puzzle required
+assembling a nine-layer pyramid model, with the ninth and final layer
+governed by a strict completion timer that the challenge's own hint
+described as deliberately "not fair."</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. The 3D Jigsaw Pyramid objective card, describing the
+unfair final-layer timer.</p>
+<p><img src="/HHC_2026/images/holiday_portal_mjd_figure6.jpg"/></p>
+<p class="figure-caption">Figure 6. Eve Snowshoes and the 3D Jigsaw Pyramid terminal inside
+the ice chamber.</p>
+<p>Rather than attempt the ninth layer manually within its timer, the
+security analyst used the browser's developer tools to inspect the
+pyramid game's client. The production JavaScript bundle ended with a
+sourceMappingURL comment pointing to game.bundle.js.map. Downloading
+that source map exposed the original, unobfuscated game.js, which
+contained a hard-coded result-signing key, RESULT_SIGNING_KEY =
+"Pr377ySur37hisIsS3cur3", and a createResultSignature(level, elapsedMs)
+function that computed an HMAC-SHA256 signature over the string
+"&lt;level&gt;:&lt;elapsedMs&gt;" using that key via the browser's
+SubtleCrypto API.</p>
+<p>The security analyst reimplemented this signing logic as a
+console-pasted helper function, submitResult(level, elapsedMs), which
+computed the same HMAC-SHA256 signature and POSTed { level, elapsedMs,
+signature } as JSON to the game's /api/level-result endpoint. The
+recovered source also revealed that the game listened for a custom
+pyramid-speedrun browser event, which internally called
+autoBuildCurrentPyramid() to physically assemble the pyramid pieces.
+Dispatching that event with { levels: 9 } instantly assembled the full
+nine-layer pyramid; its own automatic result submission was rejected
+with "cheating is not allowed" because the elapsed time was implausibly
+fast, but this confirmed the pyramid itself could be completed
+independently of a manually typed-in result.</p>
+<p>The remaining task was to determine a believable elapsed time. The
+game computed its per-level timeout as the pyramid's total block count
+(the sum of squares 1² + 2² + ... + n² for an n-layer pyramid)
+multiplied by five seconds. The security analyst validated the approach
+on Level 4 first: 1²+2²+3²+4² = 30 blocks, giving a 150,000 ms timeout,
+and submitResult(4, 149999), one millisecond inside that boundary,
+returned {"message":"success"}. Applying the same formula to Level 9
+gave 1²+2²+...+9² = 285 blocks, a timeout of 1,425,000 ms (23 minutes 45
+seconds), and a target elapsed time of 1,424,999 ms. The security
+analyst loaded submitResult(), dispatched the pyramid-speedrun event for
+level 9 to assemble the model, dismissed the resulting "cheating is not
+allowed" message, and then called submitResult(9, 1424999), which the
+server accepted as a successful, correctly signed completion.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The 3D Jigsaw Pyramid puzzle illustrated that client-side code and
+client-side state cannot be trusted as a security boundary. The
+application shipped an obfuscated production JavaScript bundle, but the
+accompanying source map restored the original, readable source,
+including a hard-coded HMAC key used to sign completion results. Because
+the signing key, the level, and the claimed elapsed time were all
+available to, and controllable by, the browser, a security analyst who
+recovered the key could compute a validly signed result for any level
+and any elapsed time of their choosing, entirely independent of whether
+the puzzle was actually solved within the allotted time.</p>
+<p>Sensitive signing keys and the logic that validates completion
+results should be kept server-side. The server, not the browser, should
+independently track authoritative state such as when a challenge
+started, when it ended, and what elapsed time is therefore legitimate,
+rather than trusting a client-supplied timestamp that is merely wrapped
+in a client-computed signature. Publishing source maps alongside
+production bundles should also be avoided, or restricted to internal
+use, since a source map defeats the practical benefit of obfuscation by
+exposing the original source and any secrets embedded in it.</p>
+<p>Separately, the portal game's reliance on a client-enforced console
+limit (0.00 to 0.35) for the ghost/no-clip variable, with no apparent
+server-side or engine-side authority over that state, allowed the value
+to be overwritten arbitrarily once a general-purpose memory editor was
+attached to the process. While this was an intentional puzzle mechanic
+rather than an exploited vulnerability, it reinforces the same
+underlying lesson: any value that lives only in a client process,
+whether a browser variable or an in-memory game variable, is ultimately
+under the end user's control.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ReClass.NET (process memory scanner/editor)</td>
+<td>v1.2</td>
+</tr>
+<tr class="even">
+<td>Browser Developer Tools (Console, Sources/source-map viewer)</td>
+<td>Google Chrome 159.0.8154.112</td>
+</tr>
+<tr class="odd">
+<td>Web Crypto API (crypto.subtle, via browser console)</td>
+<td>W3C Recommendation, 26 January 2017</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/frostLink_router_mjd.html">Previous Objective: FrostLink Router</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

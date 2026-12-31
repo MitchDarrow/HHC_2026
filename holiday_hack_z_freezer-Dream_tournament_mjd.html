@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Holiday Hack Z: Freezer Dream
+Tournament</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/buffer_overflow_mjd.html">Previous Objective: Buffer Overflow</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Holiday Hack Z: Freezer Dream
+Tournament</th>
+<th>Difficulty Level: 3/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p><em>Garland Candlesticks is listening by the oasis in front of the
+pyramid. Tell Garland about your long trek across the Snohara Desert,
+the nap in a snowdrift, and that extraordinary tournament dream. Play
+Holiday Hack Z: Freezer Dream Tournament and show how it
+ends.</em></p>
+</td>
+<td><img src="/HHC_2026/images/holiday_hack_z_freezer-Dream_tournament_mjd_thumbnail.jpg" alt="Holiday Hack Z: Freezer Dream
+Tournament"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The objective required defeating a tournament boss fight, Jack Frost,
+in the browser-based game Holiday Hack Z: Freezer Dream Tournament,
+after the challenge's save file left the active fighter, Alabaster
+Snowball, at zero health against two full-health final-round enemies.
+Inspection of the game's unencrypted Godot asset pack revealed
+save_file_manager.gd, which contained the HMAC-SHA256 (Hash-based
+Message Authentication Code using the SHA-256 algorithm) key used to
+sign every save file, showing that save integrity was verified entirely
+on the client rather than the server. A Python script was written to
+base64-decode the save, decompress its zlib payload, edit the security
+analyst's state as JSON, and re-sign the result with the same key so the
+game accepted the tampered save as genuine.</p>
+<p>Early attempts that only swapped the security analyst's fighter ID to
+Jack Frost loaded the correct identity but none of that fighter's real
+combat values, because a /fighters application programming interface
+(API) response showed those stats lived in authoritative server-side
+roster data rather than in the save itself. The working approach instead
+kept Alabaster Snowball as the security analyst and used the roster data
+to restore his true values of 500 health points (HP) and 100 energy
+points (EP), rather than the 100/0 values the challenge save contained.
+Loading the re-signed save gave the security analyst the HP and
+resources needed to win the final fight and complete the tournament.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Located and extracted the HMAC-SHA256 signing key hardcoded in the
+unencrypted save_file_manager.gd game script.</td>
+<td>Credential Access</td>
+<td>T1552.001</td>
+<td>Unsecured Credentials: Credentials In Files</td>
+</tr>
+<tr class="even">
+<td>Decoded, edited, and re-signed the base64/zlib-encoded save file to
+set fighter health, energy, and ability flags beyond what legitimate
+play would produce, then had the client load it as authentic.</td>
+<td>Impact</td>
+<td>T1565.001</td>
+<td>Data Manipulation: Stored Data Manipulation</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The tournament's final challenge presented a save file in which the
+security analyst's fighter, Alabaster Snowball, had 0 of 100 health
+points, while the two remaining final-round enemies, Astro Troll and
+Jack Frost, stood at 70/100 and 100/100 health respectively. On paper
+the fight was unwinnable: the save needed to be corrected before the
+match could be completed.</p>
+<p><img src="/HHC_2026/images/holiday_hack_z_freezer-Dream_tournament_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. The objective briefing describing the Freezer Dream
+Tournament challenge and its 3-snowflake difficulty rating.</p>
+<p>Holiday Hack Z: Freezer Dream Tournament is a browser-playable,
+Godot-engine fighting game (shown in Figure 2) in which the security
+analyst progresses through security analyst-versus-environment (PvE)
+bouts before a final-round fight against Astro Troll and the boss, Jack
+Frost. The game stores run progress in a .hhz save file that the
+security analyst can export and re-import through the Load Save File
+option. Examining the game's bundled assets showed that one asset pack,
+statemanagers.pck, was left unencrypted, while the main tournament data
+pack was encrypted and could not be read directly. Opening
+statemanagers.pck exposed save_file_manager.gd, a GDScript (the Godot
+engine's scripting language) file that contained the literal signing key
+SaNtA-sNoWbAlL-jAcK-fRoSt-2026!, used to authenticate save files with
+HMAC-SHA256.</p>
+<p><img src="/HHC_2026/images/holiday_hack_z_freezer-Dream_tournament_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. The Holiday Hack Z: Freezer Dream Tournament main menu,
+showing the Tournament, Save Game, and Load Save File options used to
+export and re-import the patched save.</p>
+<p>Reverse-engineering the save format showed that a .hhz file is base64
+text that decodes to a 4-byte magic value of HHZ followed by a version
+byte, a 4-byte little-endian payload length, a zlib-compressed
+JavaScript Object Notation (JSON) payload holding the full game state,
+and a trailing 64-character hexadecimal HMAC-SHA256 signature computed
+over that payload with the extracted key. Because the signature could be
+recomputed with the same key, any field in the JSON payload could be
+edited and the save re-signed so the game would treat it as
+untampered.</p>
+<p>The JSON payload stored, among other fields, player_character_id, a
+parallel player_character_state dictionary (health, energy,
+can_use_super, and fighter-specific fields), the final-round enemy
+states for Astro Troll and Jack Frost, and six named fighter identifiers
+for the fighters already encountered in-game. A Python script,
+hhz_edit.py, was built to decode a save, apply a patch, and re-encode
+and re-sign it (reproduced below). Its decode() function base64-decodes
+the file, validates the magic value and the HMAC signature against the
+embedded key, and inflates the zlib payload to JSON; its encode()
+function performs the reverse, recompressing and re-signing the edited
+JSON; and its restore_player() helper resets a fighter's health, energy,
+can_use_super, is_frozen, and defend_turns_remaining fields to a
+full-strength baseline, optionally swapping the active fighter's
+identifier and name in both player_character_id and
+player_character_state.id together, since the two had to match for the
+game to accept the edited identity.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This challenge modeled a client-side trust vulnerability rather than
+a network intrusion: the game validated save files using HMAC-SHA256, a
+sound signing algorithm, but shipped the signing key inside an
+unencrypted client asset (save_file_manager.gd), which let anyone who
+inspected the game's files forge a validly signed save. Worse, the save
+format allowed health, energy, and ability-state fields to be set
+directly rather than deriving them solely from server-held roster data,
+so a forged signature was sufficient to grant stats the game's own rules
+would never produce through play. The /fighters endpoint showed the
+correct architecture already existed for combat stats (melee damage,
+ranged damage, energy gain, and super damage were resolved server-side
+and could not be forged this way), which is why early attempts to swap
+in a different fighter's abilities failed; the gap was that health and
+energy for the active fighter were left as client-trusted save data
+instead of being derived the same way. A production fix would keep the
+signing key server-side only, treat the client save purely as a resume
+checkpoint, and have the server reject or recompute any HP, energy, or
+ability-state values at match start rather than accepting whatever the
+save file claims.</p>
+<p>Beyond the security angle, the exercise also tested a logical,
+data-reverse-engineering skill: inferring an undocumented binary format
+from partial information (a known magic value, a length-prefixed
+payload, and a signature of known length), reading the JSON fields it
+decoded to and correlating them with on-screen game behavior, and
+distinguishing which parts of a game's state are save-controlled from
+which parts are code- or server-controlled before committing to a
+patch.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Python 3 (with the standard base64, zlib, hmac, hashlib, and json
+modules)</td>
+<td>3.15.3</td>
+</tr>
+<tr class="even">
+<td>Web browser developer tools (Network tab)</td>
+<td>Google Chrome 159 (Stable channel)</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/buffer_overflow_mjd.html">Previous Objective: Buffer Overflow</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

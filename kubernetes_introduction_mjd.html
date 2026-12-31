@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kubernetes</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_hack_z_freezer-Dream_tournament_mjd.html">Previous Objective: Holiday Hack Z: Freezer Dream Tournament</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Kubernetes</th>
+<th>Difficulty Level: 2/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p><em>Morcel Nougat in Constellation Command found a door with a party
+behind it: a FrostLink satellite pinger. Find out who's invited, and
+enter the secret you uncover in your badge. The door opens after five
+completed challenges and a full chat with Morcel.</em></p>
+</td>
+<td><img src="/HHC_2026/images/kubernetes_introduction_mjd_thumbnail.jpg" alt="Kubernetes"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The Kubernetes objective required escaping a containerized web
+application and pivoting through a misconfigured identity to reach
+cluster secrets. The vulnerability began in FrostLink's public-facing
+“Satellite Pinger” tool, which passed a user-selected relay value
+directly into a shell ping command, allowing arbitrary command execution
+inside the webapp pod. The pod's automatically mounted Kubernetes
+service account token was then extracted and used to query the
+Kubernetes API server directly with curl. An initial attempt to
+impersonate the system:admin user was denied, but a
+SelfSubjectRulesReview revealed that the default service account, while
+unable to read secrets itself, was authorized to impersonate a more
+privileged service account named secrets-viewer. Impersonating that
+identity granted the ability to list Secrets in the default namespace,
+which disclosed the administrative password and the challenge flag.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>ATT&amp;CK ID</strong></th>
+<th><strong>ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exploited a command injection flaw in the FrostLink satellite pinger
+web form</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="even">
+<td>Executed arbitrary OS commands (e.g., whoami) inside the webapp pod
+via injected shell metacharacters</td>
+<td>Execution</td>
+<td>T1059.004</td>
+<td>Command and Scripting Interpreter: Unix Shell</td>
+</tr>
+<tr class="odd">
+<td>Read the pod's mounted service account token and used it to
+authenticate directly to the Kubernetes API server</td>
+<td>Credential Access</td>
+<td>T1552.007</td>
+<td>Unsecured Credentials: Container API</td>
+</tr>
+<tr class="even">
+<td>Enumerated effective permissions with SelfSubjectAccessReview and
+SelfSubjectRulesReview calls</td>
+<td>Discovery</td>
+<td>T1613</td>
+<td>Container and Resource Discovery</td>
+</tr>
+<tr class="odd">
+<td>Impersonated the higher-privileged secrets-viewer service account to
+read cluster Secrets</td>
+<td>Privilege Escalation</td>
+<td>T1134.001</td>
+<td>Access Token Manipulation: Token Impersonation/Theft</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The challenge opened on the KubeChall landing page, which launched a
+dedicated, time-limited challenge instance for the exercise “Containers
+all the way down. Escape the pod and take the cluster.”</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. The KubeChall landing page used to launch the
+Kubernetes challenge instance.</p>
+<p>Once the instance was running, the target application was FrostLink's
+Satellite Pinger, a web form that let a visitor select one of several
+named relays and launch a health ping against it.</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. The FrostLink Satellite Pinger web form, which issued
+an ICMP ping against an operator-selected relay.</p>
+<p>Inspecting the page's request traffic in the browser's developer
+tools showed that the selected relay value was submitted as a raw
+satellite parameter in the request body, with no visible sanitization.
+Appending a shell command separator to that parameter caused the server
+to execute the injected command alongside the ping:</p>
+<p>POST / HTTP/1.1<br/>
+Content-Type: application/x-www-form-urlencoded<br/>
+<br/>
+satellite=;whoami</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. A crafted request body appending “;whoami” to the
+satellite parameter to break out of the intended ping command.</p>
+<p>The injected command executed on the server. The response page
+returned a ping usage error (because no valid destination address was
+supplied) followed immediately by the output of the injected whoami
+command, confirming the application ran as a low-privileged user named
+appuser inside its container.</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. The rendered response showing the ping usage error and
+the output of the injected whoami command, confirming command execution
+as appuser.</p>
+<p>Following the same technique with a hostname-revealing payload
+returned the pod's Kubernetes-assigned hostname,
+webapp-5656c899c5-7v9k7, confirming that the injected commands were
+executing inside a Kubernetes pod rather than a standalone
+container.</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Command injection output revealing the pod hostname
+webapp-5656c899c5-7v9k7.</p>
+<p>With arbitrary command execution established, the next step was to
+look for the credentials every pod is given by default. Every pod that
+mounts a Kubernetes service account automatically receives a token and
+CA certificate under /var/run/secrets/kubernetes.io/serviceaccount/.
+Reading that token through the same injection technique yielded a valid,
+signed JSON Web Token for the default service account in the default
+namespace, along with the in-cluster API server address:</p>
+<p>APIServer: https://10.43.0.1:443<br/>
+Token file: /var/run/secrets/kubernetes.io/serviceaccount/token<br/>
+Subject: system:serviceaccount:default:default</p>
+<p>That token was then used directly with curl, pinned to the pod's own
+CA certificate, to query the Kubernetes API server and determine what
+the default service account identity was actually permitted to do. A
+SelfSubjectAccessReview checking for permission to list secrets was
+submitted first:</p>
+<p>curl -s --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+\<br/>
+-H "Authorization: Bearer &lt;token&gt;" \<br/>
+-X POST
+https://10.43.0.1:443/apis/authorization.k8s.io/v1/selfsubjectaccessreviews
+\<br/>
+-H "Content-Type: application/json" \<br/>
+-d
+'{"kind":"SelfSubjectAccessReview","apiVersion":"authorization.k8s.io/v1",<br/>
+"spec":{"resourceAttributes":{"verb":"list","resource":"secrets"}}}'</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure6.jpg"/></p>
+<p class="figure-caption">Figure 6. API server response to the SelfSubjectAccessReview
+request, returned through the injected curl call.</p>
+<p>An attempt to directly impersonate the cluster administrator
+(system:admin) by adding an Impersonate-User header to a secrets request
+was rejected by the API server with an HTTP 403, since the default
+service account had no generic impersonation rights over arbitrary
+users.</p>
+<p>Rather than guessing further, a SelfSubjectRulesReview was issued,
+which asks the API server to list every rule the authenticated identity
+is actually granted:</p>
+<p>curl --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+\<br/>
+-H "Authorization: Bearer &lt;token&gt;" \<br/>
+-X POST
+https://10.43.0.1:443/apis/authorization.k8s.io/v1/selfsubjectrulesreviews
+\<br/>
+-H "Content-Type: application/json" \<br/>
+-d
+'{"kind":"SelfSubjectRulesReview","apiVersion":"authorization.k8s.io/v1","spec":{"namespace":"default"}}'</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure7.jpg"/></p>
+<p class="figure-caption">Figure 7. The injected curl request used to submit a
+SelfSubjectRulesReview for the default service account.</p>
+<p>The returned rule set showed that the default service account could
+not read secrets directly, but it did hold one notable
+resourceName-scoped rule: the right to impersonate a service account
+named secrets-viewer.</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure8.jpg"/></p>
+<p class="figure-caption">Figure 8. The relevant rule from the SelfSubjectRulesReview
+response, granting permission to impersonate the secrets-viewer service
+account.</p>
+<p>Armed with that rule, the next request added an Impersonate-User
+header set to the secrets-viewer service account's fully qualified name
+and reissued the request to list Secrets in the default namespace:</p>
+<p>curl --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+\<br/>
+-H "Authorization: Bearer &lt;token&gt;" \<br/>
+-H "Impersonate-User: system:serviceaccount:default:secrets-viewer"
+\<br/>
+"https://10.43.0.1:443/api/v1/namespaces/default/secrets"</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure9.jpg"/></p>
+<p class="figure-caption">Figure 9. The impersonated request, successfully authorized as
+the secrets-viewer service account.</p>
+<p>The API server honored the impersonation and returned the Secret
+objects stored in the default namespace. Their base64-encoded data
+fields decoded to the cluster's administrative password and the
+objective's flag.</p>
+<p><img src="/HHC_2026/images/kubernetes_introduction_mjd_figure10.jpg"/></p>
+<p class="figure-caption">Figure 10. The Secret data returned by the API server, containing
+the base64-encoded admin-password and flag values.</p>
+<p>Decoding the returned values produced:</p>
+<p>admin-password (base64):
+c3VwZXJTZWNyZXRBZG1pblBhc3N3b3JkMTIzIQ==<br/>
+admin-password (decoded): superSecretAdminPassword123!<br/>
+<br/>
+flag (base64):
+SEhDe2s4c19yYmFjX21pc2NvbmZpZ3VyYXRpb25faXNfZGFuZ2Vyb3VzfQ==<br/>
+flag (decoded): HHC{k8s_rbac_misconfiguration_is_dangerous}</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective chained two distinct weaknesses, each common in real
+Kubernetes deployments. The first was an application-layer command
+injection vulnerability: the Satellite Pinger passed user-controlled
+input straight into a shell command without validation or
+parameterization, letting a visitor turn a harmless health check into
+arbitrary code execution inside the pod. Any application that shells out
+to system utilities should pass arguments through safe, non-shell APIs
+(such as an exec call with an argument array) and strictly allow-list
+acceptable input rather than trusting client-supplied values.</p>
+<p>The second, more consequential weakness was a Kubernetes Role-Based
+Access Control (RBAC) misconfiguration. Once an attacker gains code
+execution in any pod, the service account token Kubernetes mounts into
+that pod by default becomes available to them, so every permission
+granted to that identity is effectively granted to the attacker as well.
+Here, the default service account had been granted a narrow but
+dangerous right: the ability to impersonate a separate, more privileged
+secrets-viewer identity. Impersonation rights are powerful and should be
+treated with the same caution as direct access to the resources the
+impersonated identity can reach, because they let an identity assume
+another's effective permissions on demand. Clusters should follow the
+principle of least privilege by disabling automatic service account
+token mounting on workloads that do not need API access, scoping RBAC
+Roles and RoleBindings as narrowly as possible, and avoiding impersonate
+verbs entirely unless there is a well-understood, auditable reason for
+one workload identity to act as another. Regularly auditing
+SelfSubjectRulesReview-style permission sets for each service account
+would have surfaced this over-broad grant before it could be abused.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web browser developer tools (fetch/network console)</td>
+<td>N/A (built into browser)</td>
+</tr>
+<tr class="even">
+<td>curl</td>
+<td>8.24.0</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_hack_z_freezer-Dream_tournament_mjd.html">Previous Objective: Holiday Hack Z: Freezer Dream Tournament</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

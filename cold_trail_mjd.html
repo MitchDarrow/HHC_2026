@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cold Trail</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/3d_jigsaw_pyramid_mjd.html">Previous Objective: 3D Jigsaw Pyramid</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Cold Trail</th>
+<th>Difficulty Level: 2/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p><em>Bow Ninecandle in the Antechamber has a security console full of
+red alerts. Sort the real ones from the noise, piece together who did
+what, and enter the answer in your badge. The console opens after five
+completed challenges and a full chat with Bow.</em></p>
+</td>
+<td><img src="/HHC_2026/images/cold_trail_mjd_thumbnail.jpg" alt="Cold Trail"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>Acting as a member of the North Pole Security Operations Center
+(SOC), the analyst triaged a simulated SOC portal that was lighting up
+with alerts after an employee account was socially engineered into
+granting an attacker initial access. Working through onboarding
+exercises established the scope of the estate, located the domain
+controller, and surfaced a suspicious PowerShell-driven lateral-movement
+alert tied to the account NORTHPOLE\pminstix.</p>
+<p>Pivoting into the incident graph, the analyst reconstructed the full
+attack story: the attacker (Jack Frost's operation) phished a foothold
+through account wopenslae, staged a disguised payload
+(WebView2Host.exe), and beaconed to a command-and-control (C2) domain,
+frostlink-cdn.planetfrost.icu, hidden behind layered encoding. From
+there the attacker enumerated the Domain Admins group, targeted the
+privileged account adm-evergreen, and performed a DCSync-style
+replication of the krbtgt account to forge domain credentials.</p>
+<p>The investigation further uncovered a hidden persistence account,
+svc-telemetry, and traced the attacker's true objective to the
+exfiltration of sensitive data from the research host np-research-01.
+Submitting the recovered C2 domain in the badge closed the case:
+np-research-01 was isolated and svc-telemetry was disabled, cutting off
+the attacker's access to the North Pole network.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<tbody>
+<tr class="odd">
+<td><strong>Activity</strong></td>
+<td><strong>Primary Tactic</strong></td>
+<td><strong>MITRE ATT&amp;CK Technique ID</strong></td>
+<td><strong>MITRE ATT&amp;CK Technique Name</strong></td>
+</tr>
+<tr class="even">
+<td>Attacker tricked a North Pole employee (account wopenslae) into
+providing initial access</td>
+<td>Initial Access</td>
+<td>T1566</td>
+<td>Phishing</td>
+</tr>
+<tr class="odd">
+<td>Suspicious PowerShell command line executed a staged script
+(Invoke-WinterPatch.ps1) under account NORTHPOLE\pminstix</td>
+<td>Execution</td>
+<td>T1059.001</td>
+<td>Command and Scripting Interpreter: PowerShell</td>
+</tr>
+<tr class="even">
+<td>Lateral movement observed on np-it-01 using PsExec-style remote
+execution</td>
+<td>Lateral Movement</td>
+<td>T1021.002</td>
+<td>Remote Services: SMB/Windows Admin Shares</td>
+</tr>
+<tr class="odd">
+<td>Malicious payload (WebView2Host.exe) staged and run under a
+legitimate-looking process name</td>
+<td>Defense Evasion</td>
+<td>T1036</td>
+<td>Masquerading</td>
+</tr>
+<tr class="even">
+<td>Beaconing to a C2 domain (frostlink-cdn.planetfrost.icu) hidden
+behind layered encoding</td>
+<td>Command and Control</td>
+<td>T1132.001</td>
+<td>Data Encoding: Standard Encoding</td>
+</tr>
+<tr class="odd">
+<td>Enumeration of privileged groups (Domain Admins) following the
+initial foothold</td>
+<td>Discovery</td>
+<td>T1069.002</td>
+<td>Permission Groups Discovery: Domain Groups</td>
+</tr>
+<tr class="even">
+<td>Targeting of a specific privileged account (adm-evergreen) for
+impersonation</td>
+<td>Privilege Escalation</td>
+<td>T1078.002</td>
+<td>Valid Accounts: Domain Accounts</td>
+</tr>
+<tr class="odd">
+<td>Replication of the krbtgt account secret to enable a Golden
+Ticket</td>
+<td>Credential Access</td>
+<td>T1003.006</td>
+<td>OS Credential Dumping: DCSync</td>
+</tr>
+<tr class="even">
+<td>Creation of a hidden secondary account (svc-telemetry) for
+persistent access</td>
+<td>Persistence</td>
+<td>T1136.002</td>
+<td>Create Account: Domain Account</td>
+</tr>
+<tr class="odd">
+<td>Collection and removal of sensitive research data from
+np-research-01</td>
+<td>Exfiltration</td>
+<td>T1041</td>
+<td>Exfiltration Over C2 Channel</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>This objective was driven almost entirely through the SOC portal's
+own guided challenge prompts, screenshots of which are reproduced below
+alongside the answer submitted for each.</p>
+<table class="quest-table">
+
+<tbody>
+<tr class="odd">
+<td><strong>Question</strong></td>
+<td><strong>Answer</strong></td>
+</tr>
+<tr class="even">
+<td>Size up the estate. Device Inventory (Assets &gt; Devices): report
+the total number of devices in the NP-SOC estate.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure1.jpg"/></p>
+<p>154 devices.</p></td>
+</tr>
+<tr class="odd">
+<td>Locate the domain controller: find np-dc-01 in the inventory and
+report its private IP address.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure2.jpg"/></p>
+<p>10.10.2.10.</p></td>
+</tr>
+<tr class="even">
+<td>Walk the device timeline: open np-it-01's timeline and find the
+PsExec (lateral-movement) activity. Report its MITRE technique ID.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure3.jpg"/></p>
+<p>T1021.002 (Remote Services: SMB/Windows Admin Shares).</p></td>
+</tr>
+<tr class="odd">
+<td>Filter the alert queue to Medium severity. One of the two Medium
+alerts flags a suspicious PowerShell command line: name the .ps1 script
+that was executed.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure4.jpg"/></p>
+<p>Invoke-WinterPatch.ps1.</p></td>
+</tr>
+<tr class="even">
+<td>Read the alert evidence: open the "Suspicious PowerShell command
+line" alert and report the user account that ran the script.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure5.jpg"/></p>
+<p>NORTHPOLE\pminstix. A reverse-lookup on the associated infrastructure
+returned no registered domain at this stage, so the trail had to be
+followed further through the attack story graph.</p></td>
+</tr>
+<tr class="odd">
+<td>Read the attack story: open the Daily-triage incident and use the
+incident graph / attack story. Report the low-reputation IP address the
+workstation connected to.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure6.jpg"/></p>
+<p>104.18.32.77: confirmation that the workstation had, in fact, been
+compromised ("they got in").</p></td>
+</tr>
+<tr class="even">
+<td>The way in. Every intrusion starts with a single crack. Whose
+account was the first foothold?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure7.jpg"/></p>
+<p>wopenslae: the employee account the attacker tricked into granting
+initial access.</p></td>
+</tr>
+<tr class="odd">
+<td>The quiet passenger. The attacker left something behind to do the
+real work, hiding in plain sight. Name the malicious program it staged
+and ran.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure8.jpg"/></p>
+<p>WebView2Host.exe, a legitimate-sounding name used to blend in with
+normal browser-helper processes.</p></td>
+</tr>
+<tr class="even">
+<td>Follow the whispers. The hidden program phones home, but its
+handler's address is buried under layers of encoding. Name where it
+calls.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure9.jpg"/></p>
+<p>frostlink-cdn.planetfrost.icu: the attacker's command-and-control
+(C2) domain.</p></td>
+</tr>
+<tr class="odd">
+<td>Casing the kingdom. From the foothold the attacker quietly
+enumerated accounts, users, and group memberships until Defender for
+Identity flagged the reconnaissance. Which privileged group did they
+enumerate?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure10.jpg"/></p>
+<p>Domain Admins.</p></td>
+</tr>
+<tr class="even">
+<td>Marked for impersonation. The attacker studied the domain and
+quietly chose one identity worth becoming. Which privileged account did
+they target?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure11.jpg"/></p>
+<p>adm-evergreen.</p></td>
+</tr>
+<tr class="odd">
+<td>The skeleton key. With a stolen identity in hand, the attacker
+reached for the one secret that unlocks the entire domain. Which account
+did they replicate?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure12.jpg"/></p>
+<p>krbtgt, replicated via a DCSync-style attack to enable forged
+Kerberos tickets.</p></td>
+</tr>
+<tr class="even">
+<td>A way back in. Careful attackers never rely on a single door. What
+did this one leave behind to return later?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure13.jpg"/></p>
+<p>svc-telemetry: a hidden secondary account created for
+persistence.</p></td>
+</tr>
+<tr class="odd">
+<td>The sensitive files. This was never about the workstations. Where
+did the attacker take the North Pole's most guarded work from?</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure14.jpg"/></p>
+<p>np-research-01, the research server holding sensitive project
+data.</p></td>
+</tr>
+<tr class="even">
+<td>Final badge submission: submit the C2 domain recovered to close the
+case.</td>
+<td><p><img src="/HHC_2026/images/cold_trail_mjd_figure15.jpg"/></p>
+<p>frostlink-cdn.planetfrost.icu. Submitting it resolved the incident:
+np-research-01 was isolated to stop further leakage and svc-telemetry
+was disabled to remove the attacker's backdoor, locking Jack Frost out
+of the North Pole network.</p></td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>Cold Trail exercised core SOC triage and threat-hunting skills rather
+than hands-on exploitation: inventorying assets, filtering alert noise
+by severity, reading raw alert evidence, and using an
+incident/attack-story graph to reconstruct a multi-stage intrusion from
+individual indicators. The underlying attack chain mirrors real-world
+adversary behavior: phishing for initial access, masquerading a
+malicious binary under a legitimate-sounding process name, encoding C2
+traffic to evade detection, enumerating privileged groups, and
+ultimately performing a DCSync-style credential replication of the
+krbtgt account to mint forged Kerberos tickets. That last step is
+especially significant: because krbtgt underpins the integrity of the
+entire Kerberos authentication scheme, its compromise effectively hands
+an attacker domain-wide persistence (a "skeleton key") unless the
+account's keys are rotated.</p>
+<p>The challenge also reinforced the importance of looking beyond the
+initial compromised workstation: the attacker's real goal was quiet,
+long-term access (via the hidden svc-telemetry account) and exfiltration
+of sensitive research data, not the endpoint itself. Defenders who stop
+at the first alert risk missing the privilege-escalation and persistence
+mechanisms planted deeper in the attack chain, which is why correlating
+alerts into a single incident timeline, and hunting for anomalous
+account creation and group enumeration, is essential to fully evicting
+an adversary.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<tbody>
+<tr class="odd">
+<td><strong>Tools Used</strong></td>
+<td><strong>Tool Version</strong></td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/3d_jigsaw_pyramid_mjd.html">Previous Objective: 3D Jigsaw Pyramid</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

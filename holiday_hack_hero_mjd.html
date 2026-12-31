@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Holiday Hack Hero</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/cold_trail_mjd.html">Previous Objective: Cold Trail</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Holiday Hack Hero</th>
+<th>Difficulty Level: 1/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Noel Boetie on the Castle Approach needs the Holiday Hack Hero finale
+cleared before the festival. The hardest song is charted faster than any
+elf can play.</p>
+</td>
+<td><img src="/HHC_2026/images/holiday_hack_hero_mjd_thumbnail.jpg" alt="Holiday Hack Hero"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The Holiday Hack Hero objective presented a browser-based rhythm game
+whose hard difficulty chart was deliberately engineered to exceed human
+reaction limits, requiring an alternate, tooling-based path to
+completion. The game's Developer Tools were used to observe network
+traffic and client-side state, revealing the scoring model, the backend
+submit-score and complete-challenge requests, and the required 95%
+accuracy threshold. Analysis of the client code showed that the game
+trusted the browser to faithfully report gameplay, accepting any
+keyboard input delivered through its normal event-handling path
+regardless of its true origin. A console script was written to read the
+beatmap directly from the game's own memory and dispatch correctly timed
+synthetic key events, including small intentional imperfections to avoid
+an implausibly perfect score. Running this script against the hard chart
+produced a passing run with 97.0% accuracy, satisfying the backend's
+validation and completing the objective.</p>
+<table>
+<colgroup>
+<col style="width: 27%"/>
+<col style="width: 20%"/>
+<col style="width: 21%"/>
+<col style="width: 30%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Used browser developer tools to inspect in-memory game state and
+network traffic.</td>
+<td>Discovery</td>
+<td>T1217 / T1082 (browser-based discovery)</td>
+<td>Software Discovery (analogous browser/client inspection)</td>
+</tr>
+<tr class="even">
+<td>Read the game's beatmap and timing logic directly from client-side
+JavaScript to understand the scoring model.</td>
+<td>Discovery</td>
+<td>T1592.002</td>
+<td>Gather Victim Host Information: Software</td>
+</tr>
+<tr class="odd">
+<td>Injected a console script that generated synthetic keyboard events
+to auto-play the song faster and more precisely than a human could.</td>
+<td>Defense Evasion</td>
+<td>T1562.001</td>
+<td>Impair Defenses: Disable or Modify Tools (client-side
+anti-cheat/anti-automation logic)</td>
+</tr>
+<tr class="even">
+<td>Deliberately varied timing and skipped a small percentage of notes
+so automated input would not trigger anti-cheat anomaly checks.</td>
+<td>Defense Evasion</td>
+<td>T1070 (conceptually analogous)</td>
+<td>Indicator Removal (masking automated behavior to blend with
+legitimate activity)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. The Holiday Hack Hero objective description, noting the
+hard chart is faster than any elf can play.</p>
+<p>The game was first played in Easy mode while Developer Tools were
+open so that its network behavior and internal state could be observed
+without risking a failed run on the hard chart.</p>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Question / Screenshot</strong></th>
+<th><strong>Answer / Observation</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What did the objective screen show (Figure 1)?</td>
+<td>The objective description stated that Noel Boetie on the Castle
+Approach needed the Holiday Hack Hero finale cleared before the
+festival, and specifically noted that "the hardest song is charted
+faster than any elf can play," signaling that the hard chart was not
+meant to be beaten by manual play.</td>
+</tr>
+<tr class="even">
+<td>What appeared when the challenge first loaded (shown in the header
+image above)?</td>
+<td>A Guitar Hero-style rhythm game titled "Holiday Hack Hero" loaded
+with a Start button, confirming the challenge was a browser-based
+music/rhythm game rather than a traditional web exploitation
+target.</td>
+</tr>
+<tr class="odd">
+<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure2.jpg"/></p>
+<p><em>Figure 2. Developer Tools Network panel listing the start-song,
+repeated submit-score, and complete-challenge requests, with the
+submit-score payload expanded.</em></p></td>
+<td>Playing on Easy mode with Developer Tools open revealed a start-song
+request, followed by many submit-score calls sent throughout the run,
+and a final complete-challenge request. The expanded payload exposed
+session_id, song, accuracy, a hits breakdown (perfect/great/good/miss),
+is_passing, max_combo, score, and total_notes.</td>
+</tr>
+<tr class="even">
+<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure3.jpg"/></p>
+<p><em>Figure 3. A closer view of the submit-score request payload,
+showing the exact fields the backend used to grade the
+run.</em></p></td>
+<td>This closer look at the payload confirmed that every scoring field
+the backend relied on, including accuracy, hit counts, is_passing,
+score, and total_notes, was visible in plain text in the request the
+client sent, with nothing hidden or obfuscated.</td>
+</tr>
+<tr class="odd">
+<td>How was the game's internal scoring logic analyzed?</td>
+<td>Reviewing the client-side JavaScript showed that the hard beatmap
+was stored as an array of [note timestamp, lane] pairs, that lanes
+mapped to the keys A/S/D/F/G and Space, and that the game computed
+elapsed time as this.time.now - gameState.startTime, compared it to each
+note's timestamp minus a fixed audioOffset of 250 ms, and required an
+overall accuracy of at least 95% (requiredAccuracy: 95) before isPassing
+became true and the client called API.complete().</td>
+</tr>
+<tr class="even">
+<td>How was the hard chart cleared?</td>
+<td>Rather than editing gameState.hits.miss after the fact, which risked
+producing score telemetry inconsistent with the periodic updates already
+sent to the backend, a console script was written that read the real
+beatmap directly from scene.currentBeatmap.notes, scheduled a
+setTimeout() for each note's correct key using the same lane mapping and
+audio offset the game used internally, and dispatched synthetic
+keydown/keyup KeyboardEvents at those times. The script intentionally
+skipped about 2% of notes and added a small deterministic timing jitter
+so the resulting run looked like a strong but human-plausible
+performance rather than a mathematically perfect one. It was pasted into
+the console and triggered at the start of the hard song, driving the
+game through its own onKeyPress() to hitNote() to gameState.hits
+pipeline so the periodic score updates it sent were produced the same
+way a genuine run would produce them.</td>
+</tr>
+<tr class="odd">
+<td><p><img src="/HHC_2026/images/holiday_hack_hero_mjd_figure4.jpg"/></p>
+<p><em>Figure 4. Challenge-complete screen for "Winter Oveland - But
+Harder" after the automated run.</em></p></td>
+<td>The automated run finished with 336 Perfect, 54 Great, 0 Good, and
+12 Miss hits for 97.0% accuracy and a max combo of 51, scoring 40,250
+points and exceeding the 95% accuracy requirement. The game displayed an
+"S" grade and a "CHALLENGE COMPLETE!" banner, confirming the objective
+was solved.</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective illustrated that client-side code and client-reported
+state cannot be relied upon as a security or anti-cheat boundary. The
+game computed timing, scoring, and pass/fail logic in the browser and
+exposed the full beatmap, timing offsets, and accuracy thresholds to
+anyone who opened Developer Tools. Because the backend accepted whatever
+score telemetry the client sent (including input events generated by a
+script rather than a human), a security analyst who understood the
+client logic could satisfy the server's validation without ever meeting
+the game's intended skill requirement.</p>
+<p>The periodic submit-score requests were intended to make tampering
+harder, but they only validated that the data was internally consistent,
+not that it originated from genuine human play. A more resilient design
+would perform scoring and pass/fail determination entirely server-side
+from raw, timestamped input events, add server-side plausibility checks
+on reaction-time distributions, and avoid shipping the full beatmap and
+grading thresholds to the client ahead of play. More broadly, any
+application that depends on a thick client (a game, a form, or an
+API-driven single-page app) should assume users can read, instrument,
+and replay its logic, and should treat all client input as untrusted
+until independently verified on the server.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Browser Developer Tools (Network panel)</td>
+<td>Google Chrome 159 (DevTools)</td>
+</tr>
+<tr class="even">
+<td>Browser Developer Tools (JavaScript Console)</td>
+<td>Google Chrome 159 (DevTools)</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/cold_trail_mjd.html">Previous Objective: Cold Trail</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>
