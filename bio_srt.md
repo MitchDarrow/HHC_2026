@@ -6,7 +6,7 @@ nav: |
   <thead>
   <tr>
   <th></th>
-  <th><a href="/HHC_2025/index.html">Table of Contents</a></th>
+  <th><a href="/HHC_2026/index.html">Table of Contents</a></th>
   <th></th>
   </tr>
   </thead>
@@ -16,7 +16,7 @@ nav: |
 ---
 
 <p>
-<img src="/HHC_2025/images/spencer_treece.png" alt="Image of Spencer Treece">
+<img src="/HHC_2026/images/spencer_treece.png" alt="Image of Spencer Treece">
 <br>
 <h2>Spencer Treece</h2>
 <br>
@@ -38,7 +38,7 @@ Web Application Security Testing, Cloud Security Assessments, Social Engineering
 <br>
 </p>
 <p>
-<strong>Certifications:</strong> Azure Security Engineer Associate (AZ-500), Practical Network Penetration Tester (PNPT), CompTIA Security+ 
+<strong>Certifications:</strong> Offensive Security Web Assessor (OWSA), Azure Security Engineer Associate (AZ-500), Practical Network Penetration Tester (PNPT), CompTIA Security+ 
 <br>
 </p>
 <p>
