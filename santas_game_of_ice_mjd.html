@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Santa's Game of Ice</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/prishing_mjd.html">Previous Objective: Prishing</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Santa's Game of Ice</th>
+<th>Difficulty Level: 3/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p><em>Chimney Scissorsticks, in front of the pyramid, needs the Toyshop
+door cleared in Santa's Game of Ice, and has questions about the judges'
+records while you're at it.</em></p>
+</td>
+<td><img src="/HHC_2026/images/santas_game_of_ice_mjd_thumbnail.jpg" alt="Santa's Game of Ice"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>Santa's Game of Ice tasked the security analyst with restoring the
+Toyshop through a sequence of Conway's-Game-of-Life-style "Ice Field"
+puzzles and then auditing the integrity of the game's own grading
+system. In the first stage, the security analyst used a limited number
+of "Winter Magic" cell edits across seven "Frost Pulses" to relight four
+Toyshop lights while leaving the Ice Field in a settled
+(non-oscillating) state, which required identifying an existing Conway
+blinker and steering an L-shaped tromino into a permanent 2×2 block. The
+second stage, "Clear the Toyshop Entrance," raised the difficulty by
+requiring the security analyst to extinguish four protected entrance
+cells using only five Winter Magic edits across sixteen Frost Pulses,
+which was solved by shaping a traveling Game of Life reaction that
+destroyed the entrance pattern and then resolved into a stable six-cell
+beehive. The final stage, "Turning Silver into Gold," pivoted from
+puzzle-solving to web application security: the security analyst reverse
+engineered the game client's obfuscated JavaScript bundle to map its
+grading API, then used Chrome DevTools to capture a validly signed
+"Gold" grade proof from one attempt and replay it against a different
+attempt that had only earned a Silver grade. The server accepted the
+mismatched proof and persisted a falsified Gold Official Record, which
+its own integrity logging flagged as a confirmed grade/history mismatch,
+completing the objective.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deobfuscated and analyzed the Toyshop client's
+string-array-obfuscated JavaScript bundle to enumerate API endpoints,
+server error codes, and the qualify/official-record token flow.</td>
+<td>Reconnaissance</td>
+<td>T1592.002</td>
+<td>Gather Victim Host Information: Software</td>
+</tr>
+<tr class="even">
+<td>Used Chrome DevTools Network request blocking to intercept the
+client's automatic proof-redemption call, capturing a valid, unconsumed
+signed grade proof issued for a Gold-eligible attempt.</td>
+<td>Collection</td>
+<td>T1119</td>
+<td>Automated Collection</td>
+</tr>
+<tr class="odd">
+<td>Replayed the captured Gold proof via a crafted fetch request against
+a different (Silver-only) attempt's /official-record endpoint,
+exploiting the application's failure to bind the proof to its issuing
+attempt.</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="even">
+<td>Caused the server to accept the mismatched proof and persist a
+falsified Gold grade into the permanent Official Record for an attempt
+that had only earned Silver.</td>
+<td>Impact</td>
+<td>T1565.001</td>
+<td>Data Manipulation: Stored Data Manipulation</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p><strong>Stage 1: Relight the Toyshop</strong></p>
+<p>The Ice Field was an interactive, 16×13 implementation of Conway's
+standard B3/S23 Game of Life: an empty cell became an Ice Block with
+exactly three neighboring Ice Blocks, an existing Ice Block survived
+with two or three neighbors, and all cells updated simultaneously from
+the prior generation. Inspecting the page's DOM elements (data-x/data-y
+attributes and aria-label text) confirmed the field's coordinate system
+and exposed the nine starting Ice Blocks, including a three-cell
+vertical "blinker" at Column 5 and an L-shaped tromino near the
+Toyshop's four light cells.</p>
+<p>Because the blinker would oscillate indefinitely and the L-tromino
+would not stabilize on its own, the field could not simply be allowed to
+run. Simulating the ruleset by hand against the fixed board boundaries
+showed that three Winter Magic edits, confined to the permitted Columns
+4 to 8 / Rows 5 to 9 reach, would steer the L-tromino into a permanent
+2×2 block (a Conway "still life") while collapsing the blinker's
+oscillation. The resulting move sequence (add Ice at Column 6/Row 9,
+remove Ice at Column 8/Row 9, add Ice at Column 5/Row 5, then send four
+unmodified Frost Pulses) relit all four Toyshop lights and left the Ice
+Field settled by Pulse 7.</p>
+<p><strong>Stage 2: Clear the Toyshop Entrance</strong></p>
+<p>This stage used the same B3/S23 ruleset over sixteen Frost Pulses but
+required clearing four protected Ice Blocks guarding the Toyshop
+entrance, which could not be edited directly, while using at most five
+Winter Magic edits and leaving the entire field settled at the end.
+Incrementally comparing the live board state after each pulse against a
+manual Game of Life simulation also revealed an undocumented server
+rule: a proposed edit that would have no effect on the very next
+generation was silently discarded, which narrowed the usable move
+set.</p>
+<blockquote>
+<p>Pulse 1: C5,R5 -&gt; REMOVE<br/>
+Pulse 3: C5,R6 -&gt; ADD<br/>
+Pulse 5: C6,R9 -&gt; ADD<br/>
+Pulse 6: C8,R6 -&gt; REMOVE<br/>
+Pulse 12: C6,R8 -&gt; REMOVE<br/>
+(all other pulses: no Winter Magic change)</p>
+</blockquote>
+<p>These five edits redirected a traveling Game of Life reaction into
+the protected entrance formation, eliminating all four entrance Ice
+Blocks by Pulse 14. The remaining activity then collapsed into a
+six-cell "beehive" still life (cells at Column 2/Row 10, Column 3/Row
+10, Column 1/Row 11, Column 4/Row 11, Column 2/Row 12, and Column 3/Row
+12), which is stable under Conway's rules, proving the board was settled
+and satisfying both the entrance and stability requirements using all
+five available Winter Magic edits.</p>
+<p><strong>Stage 3: Turning Silver into Gold (Grade-Proof
+Replay)</strong></p>
+<p>The final stage, "Turning Silver into Gold," shifted from Game of
+Life puzzle-solving to auditing the integrity of the game's own grading
+system. The objective was to make the Toyshop's Official Record display
+a Gold grade for an attempt of "Clear the Toyshop Entrance" that had
+actually only earned Silver (per the challenge's own rule: three or
+fewer committed Winter Magic edits earned Gold, while four or five
+earned Silver), and to have that discrepancy confirmed by a fresh,
+independent server-side read rather than a cosmetic client glitch.</p>
+<p>Reading the client's obfuscated toyshop.bundle.js (a single file
+using hex-indexed string-array obfuscation) showed that grading was
+split across two calls: the client first POSTed to a /qualify endpoint
+for a given attempt, received a signed, opaque “grade proof” token plus
+a plaintext attempt_id in the surrounding JSON, cached that proof
+client-side, and then POSTed the same proof to an /official-record
+endpoint to persist the grade. A catalog of server error codes
+(stale_revision, invalid_proof, no_grade, assignment_locked, and others)
+confirmed the server tracked a strict, revision-numbered event history
+per attempt and treated “is this proof genuine” and “is this proof for
+this attempt” as logically separate checks. This raised the question of
+whether the second check was actually enforced.</p>
+<p>Using two completed attempts (a Silver-earning target attempt and a
+separate Gold-earning attempt as the proof source), the security analyst
+blocked the client's automatic follow-up call in Chrome DevTools
+(Network request blocking on */api/attempts/*/official-record*) so that
+triggering “Recheck Official Record” on the Gold attempt let /qualify
+succeed while the redemption call was blocked before reaching the
+server. This yielded an unconsumed Gold proof token straight from the
+/qualify response.</p>
+<blockquote>
+<p>fetch("/api/attempts/&lt;silver_attempt_id&gt;/official-record",
+{<br/>
+method: "POST", credentials: "include",<br/>
+headers: { "Content-Type": "application/json",<br/>
+"x-csrf-token": "&lt;captured_token&gt;" },<br/>
+body: JSON.stringify({ revision: 22, proof:
+"&lt;gold_proof_from_qualify&gt;" })<br/>
+}).then(r =&gt; r.text()).then(console.log);</p>
+</blockquote>
+<p>After reading the Silver target attempt's current revision counter
+(an optimistic-concurrency index) and capturing a live CSRF (cross-site
+request forgery) token from an outgoing request header, the security
+analyst submitted the unmodified Gold proof (copied verbatim, with no
+decoding, re-signing, or field tampering) directly against the Silver
+attempt's /official-record endpoint using the browser console. The
+server responded 201 Created and accepted the Gold proof for an attempt
+it had not been issued for.</p>
+<p>The response body itself contained the server's own
+integrity-detection event, confirming the result was a genuine
+server-side state corruption rather than a display bug: an
+official_record_grade_history_mismatch event recording history_grade:
+"Silver" against official_grade: "Gold" for the target attempt, with
+outcome: "challenge completely solved." A follow-up fresh GET of the
+attempt confirmed the split persisted: the attempt's own earnable_grade
+remained Silver (computed from its five-edit history), while its
+official_records entry showed official_efficiency: "Gold" and conflict:
+true, with workshop_integrity_status reporting a recorded contradiction.
+The in-game completion message confirmed the outcome, as captured in
+Figure 1.</p>
+<p><img src="/HHC_2026/images/santas_game_of_ice_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. In-game confirmation that the Official Record displayed
+a Gold star for an attempt whose activity history only earned a Silver
+star.</p>
+<p>The root cause was that the design separated “did this attempt earn a
+grade” (the signed proof minted by /qualify) from “record this grade
+against this attempt” (consumption at /official-record) into two calls,
+but enforced the binding between them only loosely: the signed proof's
+payload did not encode its issuing attempt id in a way that
+/official-record actually checked, and the per-attempt revision counter
+protected only against stale or replayed edits, not against a proof
+minted for one attempt being redeemed against a different one.
+Authentication of the proof (is it genuine) and authorization of its use
+(is it valid for this specific resource) had been conflated into a
+single check, of which only the first half was enforced: the same class
+of flaw as an authorization token that is valid but not scoped to the
+resource it is applied against.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The two puzzle stages illustrated how deterministic
+cellular-automaton rules can be reverse engineered from client-exposed
+state (DOM attributes, labeled cells) to plan a minimal, constrained
+sequence of moves: a reminder that any client that exposes full game or
+application state to the browser is effectively handing an attacker (or
+a security analyst) a complete model to simulate against. The more
+consequential finding was in the grading system underlying “Turning
+Silver into Gold”: splitting a sensitive decision (grade issuance) from
+its persistence (record redemption) across two network calls,
+round-tripped through client-side state, created a window in which a
+validly signed authorization artifact could be captured and replayed
+against a resource it was never issued for. This is a textbook broken
+object-level authorization issue (CWE-863: Incorrect Authorization;
+OWASP API1:2023 Broken Object Level Authorization). The server correctly
+verified that the token was genuine and unexpired, but never verified
+that it belonged to the specific attempt named in the request URL.</p>
+<p>In a real grading, credentialing, or certification system, this class
+of bug lets any authenticated user fabricate an official,
+server-confirmed result that downstream consumers or auditors would
+treat as authoritative, using nothing more than standard browser
+developer tools: no token forgery or signature-breaking was required,
+only mis-scoped replay of a token that was never bound to its resource.
+The most effective mitigations are to embed the issuing resource id (and
+user id) inside the signed proof's own payload and have the redemption
+endpoint verify that embedded id against the target resource in the
+request; to invalidate single-use tokens outright rather than merely
+marking them “used”; to collapse the mint-and-redeem sequence into a
+single atomic server-side operation wherever feasible, removing the
+window in which a token can be captured and replayed elsewhere; and to
+alert on integrity-check events such as the grade/history mismatch the
+server already logged, since that detective control fired only after the
+forged record had already been persisted rather than before.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Google Chrome DevTools (Elements, Console, Network panel, request
+blocking)</td>
+<td>159.0.8154.112 (Chrome Stable)</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/prishing_mjd.html">Previous Objective: Prishing</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

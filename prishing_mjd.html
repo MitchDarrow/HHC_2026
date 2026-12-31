@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prishing</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/kubernetes_introduction_mjd.html">Previous Objective: Kubernetes</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Prishing</th>
+<th>Difficulty Level: 3/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Tinsel Upatree in the Grand Gallery held a signed statement of work
+for an authorized engagement inside Frost Tower. The task was to hear
+the briefing, get the assessment team inside, and recover the flag from
+a FrostLink Engineering employee's mailbox. The objective's name,
+“Prishing,” is a portmanteau for printer-enabled phishing: using a
+compromised multifunction printer (MFP) to manufacture a trusted-looking
+physical document that leads an employee into a phone- or QR-code-based
+phishing (“phishing”) flow.</p>
+</td>
+<td><img src="/HHC_2026/images/prishing_mjd_thumbnail.jpg" alt="Prishing"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The assessment team pivoted from an internet-facing attack node
+through an SSH-based SOCKS5 proxy into Frost Tower's internal workshop
+network. A proxied nmap sweep of the 10.10.1.0/24 segment identified
+several Hewlett Packard multifunction printers (MFPs), one of which,
+Yuleprint-MFP-Finance, accepted unchanged default administrative
+credentials. The team reviewed that device's print job log to identify
+active employees and the sensitive documents they had printed, then used
+a certificate-generation tool and qrencode on the compromised pivot host
+to forge a convincing “certificate” PDF carrying a QR code that pointed
+to a phishing landing service impersonating a Snowsoft single sign-on
+page. When the scheme (http://) was stripped from the QR-code URL to
+defeat Frost Tower's corporate web-gateway URL filtering, employee
+Jingle Frostington scanned the code, completed an OAuth device-code
+authorization, and unknowingly handed over a live Microsoft Graph-style
+access token. The team used that token in the Snowsoft Graph Explorer to
+query the victim's mailbox and located a message titled “EYES ONLY:
+FrostLink Master Launch Authorization” containing the objective's
+flag.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>Technique ID</strong></th>
+<th><strong>Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Enumerated internal hosts and printer services across the
+10.10.1.0/24 segment with nmap after pivoting through the compromised
+host</td>
+<td>Discovery</td>
+<td>T1046</td>
+<td>Network Service Discovery</td>
+</tr>
+<tr class="even">
+<td>Authenticated to the Yuleprint FrostJet MFP 5200 web console using
+unchanged default credentials (admin/admin)</td>
+<td>Initial Access</td>
+<td>T1078.001</td>
+<td>Valid Accounts: Default Accounts</td>
+</tr>
+<tr class="odd">
+<td>Reviewed the printer's job log to identify employee usernames,
+departments, and sensitive document titles for targeting</td>
+<td>Collection</td>
+<td>T1213</td>
+<td>Data from Information Repositories</td>
+</tr>
+<tr class="even">
+<td>Generated a forged certificate containing a QR code pointing to a
+fake Snowsoft sign-in page, to be scanned by an employee</td>
+<td>Initial Access</td>
+<td>T1566.002</td>
+<td>Phishing: Spearphishing Link</td>
+</tr>
+<tr class="odd">
+<td>Stripped the http:// scheme from the phishing QR-code URL to evade
+Frost Tower's managed-device URL filtering gateway</td>
+<td>Defense Evasion</td>
+<td>T1027</td>
+<td>Obfuscated Files or Information</td>
+</tr>
+<tr class="even">
+<td>Victims scanned the QR code and authorized a device-code OAuth
+session, surrendering a valid Graph API access token</td>
+<td>Credential Access</td>
+<td>T1528</td>
+<td>Steal Application Access Token</td>
+</tr>
+<tr class="odd">
+<td>Used the captured access token in the Snowsoft Graph Explorer to
+read the victim's mailbox and retrieve the flag message</td>
+<td>Collection</td>
+<td>T1114.002</td>
+<td>Email Collection: Remote Email Collection</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>Tinsel Upatree's briefing in the Grand Gallery described a signed
+statement of work for an authorized engagement inside Frost Tower and
+directed the team to recover a flag from a FrostLink Engineering
+employee's mailbox.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. Tinsel Upatree's objective briefing describing the
+Prishing engagement.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. The Prishing objective splash screen.</p>
+<p>The team connected to its assigned attack node over SSH and confirmed
+its network position before establishing a local SOCKS5 tunnel (ssh -p
+2222 -L 1080:localhost:1080 attacker@&lt;attack-node&gt;) so that a
+browser could reach internal Frost Tower services through the proxy.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. Initial reconnaissance of the attack node's network
+interfaces and routes.</p>
+<p>From the attack node, the team pivoted a second time with ssh -p 2222
+-D 1080 user@localhost, landing on a pre-compromised host with direct
+access to the internal 10.10.1.0/24 workshop network. The host's welcome
+banner confirmed internal network access and listed the available
+tooling: nmap, curl, qrencode, python3, and a custom
+certificate-generation utility at /opt/tools/create_certificate.py.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. SSH login banner confirming internal network access
+from the compromised pivot host, with available tooling listed.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Basic enumeration of the compromised pivot host's
+identity and network configuration.</p>
+<p>With the SOCKS proxy chained through both hops, the team ran nmap -p
+80,443,515,631,9100 -sV 10.10.1.0/24 against the internal subnet.
+Because a SOCKS proxy cannot carry raw SYN packets, each probe completed
+as a full proxied TCP connection, and the scan still finished in a
+matter of seconds from the pivot host. The sweep identified a wireless
+access point, a Synology NAS, an Axis network camera, and four Hewlett
+Packard multifunction printers serving Finance, HR, IT, and Legal, three
+of which exposed an open JetDirect (port 9100) print service alongside a
+web management console on port 80.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure6.jpg"/></p>
+<p class="figure-caption">Figure 6. nmap results identifying the Legal department's HP
+multifunction printer.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure7.jpg"/></p>
+<p class="figure-caption">Figure 7. nmap results identifying the internal NAS and network
+camera on the workshop LAN.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure8.jpg"/></p>
+<p class="figure-caption">Figure 8. nmap results for the Finance and HR department
+multifunction printers.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure9.jpg"/></p>
+<p class="figure-caption">Figure 9. nmap results for the IT and Legal department
+multifunction printers.</p>
+<p>The team browsed to the Yuleprint-MFP-Finance device's web console
+(http://10.10.1.50) through the SOCKS proxy and authenticated to its
+administrative Sign In page using the unchanged default credentials
+admin/admin, confirming that the printer's default login had never been
+changed.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure10.jpg"/></p>
+<p class="figure-caption">Figure 10. The Yuleprint FrostJet MFP 5200 device status page for
+the Finance department printer, reached through the SOCKS proxy after
+authenticating with default credentials.</p>
+<p>The printer's Print Job Log exposed eight recent direct-print jobs,
+revealing the usernames, departments, and document titles of several
+FrostLink employees, including jfrostington (FrostLink Engineering),
+hbitterfrost (FrostLink Analytics), tsnowbyte (FrostShip Operations),
+and giceweaver (Legal), along with sensitive job names such as
+Satellite_Mesh_Network_Config.pdf and
+FrostLink_Launch_Authorization_DRAFT.pdf. This log provided a ready-made
+target list for a pretext phishing document.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure11.jpg"/></p>
+<p class="figure-caption">Figure 11. The Finance printer's Print Job Log, exposing employee
+usernames, departments, and recent document titles.</p>
+<p>Reviewing a resource on printer-enabled phishing (“prishing”), the
+team recognized that a compromised printer could be used to produce a
+physical artifact an employee would trust and scan. Querying the
+challenge environment's phishing-landing service revealed its purpose:
+it generates QR codes pointing to a /claim?user=&lt;username&gt;
+endpoint, creates OAuth device-code sessions keyed to the scanned
+username, displays a victim-facing reward page, and records when a
+device code is authorized so operators can retrieve the resulting access
+token.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure12.jpg"/></p>
+<p class="figure-caption">Figure 12. Metadata for the phishing-landing service describing
+its QR-code claim endpoint, admin session view, and source.</p>
+<p>Using the certificate tool and qrencode on the compromised pivot
+host, the team generated a fraudulent certificate PDF embedding a QR
+code for the target hbitterfrost
+(http://prishing-&lt;id&gt;.gx.holidayhackchallenge.com:5000/claim?user=hbitterfrost),
+then transferred the finished certificate.pdf back to the attack node
+and the generated qr.png to the pivot host via scp. After the
+certificate was placed where the target would scan it, the landing
+service reported that the device code had been authorized and the
+victim's access token captured.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure13.jpg"/></p>
+<p class="figure-caption">Figure 13. Notification confirming hbitterfrost scanned the QR
+code, authorized the device code, and had their access token
+captured.</p>
+<p>The phishing service's admin session view confirmed the capture,
+showing session fa7a8b98 for user hbitterfrost with an authorized user
+code and an OAuth access token scoped to Mail.Read, User.Read, and
+Files.Read against the Snowsoft identity provider.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure14.jpg"/></p>
+<p class="figure-caption">Figure 14. Admin session detail for the hbitterfrost session,
+showing the authorized user code, scopes, and captured access
+token.</p>
+<p>The same technique compromised three users through the standard path,
+but the dashboard showed that jfrostington's session remained
+unauthorized: Jingle Frostington had scanned the QR code on a mobile
+phone, but Frost Tower's corporate web gateway blocked the link because
+managed devices enforced strict URL filtering.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure15.jpg"/></p>
+<p class="figure-caption">Figure 15. The phishing operator dashboard showing eleven total
+sessions, three captured tokens, and the blocked jfrostington
+session.</p>
+<p>To bypass the URL filter, the team regenerated the QR code with the
+http:// scheme removed from the target URL before encoding it, producing
+a link the gateway no longer recognized and blocked.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure16.jpg"/></p>
+<p class="figure-caption">Figure 16. The QR-code generator tool producing a code for
+jfrostington with the http:// scheme stripped from the URL to bypass URL
+filtering.</p>
+<p>With the scheme removed, Jingle Frostington's device successfully
+resolved and loaded the phishing page, completed the fraudulent sign-in
+flow, and authorized the device code, compromising the FrostLink
+Engineering account and capturing its session token.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure17.jpg"/></p>
+<p class="figure-caption">Figure 17. Confirmation that Jingle Frostington scanned the
+filtered-bypass QR code, authenticated, and had their session token
+captured.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure18.jpg"/></p>
+<p class="figure-caption">Figure 18. Admin session detail for the jfrostington session,
+showing the authorized user code and captured access token.</p>
+<p>The team copied the jfrostington access token into the Snowsoft Graph
+Explorer and issued a GET request to
+https://graph.snowsoft.np/v1.0/me/messages, which returned Jingle
+Frostington's mailbox. One high-importance message, “EYES ONLY:
+FrostLink Master Launch Authorization: DO NOT FORWARD,” sent from
+jack.frost@frosttower.com, stood out as the mailbox item referenced in
+the briefing.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure19.jpg"/></p>
+<p class="figure-caption">Figure 19. Graph Explorer query against /me/messages returning
+Jingle Frostington's mailbox, including the flagged launch-authorization
+message.</p>
+<p>Opening the full message body (GET /v1.0/me/messages/msg-009)
+rendered the message content, which contained the objective's flag:
+HHC26{pr1nt3r_ph1sh1ng_1s_r3al_thr3at}.</p>
+<p><img src="/HHC_2026/images/prishing_mjd_figure20.jpg"/></p>
+<p class="figure-caption">Figure 20. The rendered body of message msg-009 revealing the
+objective flag.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This engagement chained two long-standing weaknesses: network devices
+deployed with unchanged default credentials, and the inherent difficulty
+of verifying a QR code or printed document before acting on it. Because
+the finance printer still used admin/admin, an attacker who merely
+reached the internal network could read its print history, mine it for a
+believable pretext, and repurpose the same trusted device to manufacture
+a convincing physical lure. From there, the OAuth device-code flow (the
+same mechanism legitimate applications use to let a user sign in on one
+device by approving a code on another) was abused exactly as designed:
+the victim saw a real-looking sign-in prompt, approved it, and never saw
+the actual destination of the link they scanned. Stripping the scheme
+from the URL further shows that network-layer controls such as URL
+filtering only catch the patterns they are tuned to recognize.</p>
+<p>Mitigating this class of risk requires defense in depth rather than a
+single control. Every network-attached device, including printers,
+cameras, and access points, should have default credentials changed and
+administrative interfaces restricted to a management network, and print
+logs should be treated as sensitive data rather than left exposed to
+anyone who can reach the device. Organizations should train employees to
+treat unsolicited QR codes and device-code sign-in prompts with the same
+suspicion as an emailed link, to verify the destination and the
+requesting application before approving any authorization prompt, and to
+report unexpected printed material claiming to require a scan.
+Conditional access policies that restrict where and how device-code
+flows can be approved, combined with monitoring for anomalous OAuth
+token issuance and scope requests, would have given Frost Tower a chance
+to detect or block this attack even after the initial scan occurred.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>nmap</td>
+<td>7.96</td>
+</tr>
+<tr class="even">
+<td>SSH (OpenSSH client, dynamic/local port forwarding)</td>
+<td>OpenSSH 10.6p2</td>
+</tr>
+<tr class="odd">
+<td>SOCKS5 proxy (via ssh -D / -L)</td>
+<td>N/A (OpenSSH feature, see above)</td>
+</tr>
+<tr class="even">
+<td>curl</td>
+<td>8.24.0</td>
+</tr>
+<tr class="odd">
+<td>python3</td>
+<td>3.15.3</td>
+</tr>
+<tr class="even">
+<td>qrencode</td>
+<td>4.1.1</td>
+</tr>
+<tr class="odd">
+<td>create_certificate.py (custom certificate/PDF generator)</td>
+<td>Custom script (N/A, not versioned)</td>
+</tr>
+<tr class="even">
+<td>Yuleprint FrostJet MFP 5200 web console</td>
+<td>Firmware 12.25.6-NP</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/kubernetes_introduction_mjd.html">Previous Objective: Kubernetes</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

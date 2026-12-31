@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reversing Introduction</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/race_condition_mjd.html">Previous Objective: Race Condition</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Reversing Introduction</th>
+<th>Difficulty Level: 1/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Poinsettia McMittens in the Grand Gallery is guarding a diagnostic
+program the dig crew pulled off a console. Find out what it's really
+checking, and what it's hiding.</p>
+</td>
+<td><img src="/HHC_2026/images/reversing_introduction_mjd_thumbnail.jpg" alt="Reversing Introduction"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>The objective presented a compiled Linux ELF binary, reached through
+a web-based Ghidra decompiler interface guarded by Poinsettia McMittens
+in the Grand Gallery. The binary identified itself as having been built
+with GCC (Ubuntu 9.4.0-1ubuntu1~20.04.2), and its main() function routed
+user menu input into a function named func_choice. Decompiling
+func_choice revealed that it passed the user's input through a helper,
+func_math_operation, which computed the input modulo 42; when the result
+equaled zero, a hidden debug routine named func_debug was invoked.
+Continuing into func_debug exposed a second hidden menu offering a
+'Block Verification' feature backed by func_block_verification, a
+routine that read attacker-controlled input into a 512-byte buffer and
+then copied it with strcpy() into a much smaller, 132-byte destination
+buffer without any bounds checking. Methodically tracing the program's
+control flow and data buffers in this way uncovered both the secret
+unlock value (42) and the classic stack-based buffer overflow the
+console's diagnostic program was hiding.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Examined embedded compiler/toolchain banner strings in the binary to
+fingerprint the build environment</td>
+<td>Reconnaissance</td>
+<td>T1592.002</td>
+<td>Gather Victim Host Information: Software</td>
+</tr>
+<tr class="even">
+<td>Statically decompiled the program to locate an unbounded strcpy()
+call and identify an exploitable stack buffer overflow</td>
+<td>Resource Development</td>
+<td>T1587.004</td>
+<td>Develop Capabilities: Exploits</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The challenge console presented a nine-step guided exercise in which
+each step asked a specific question about the target binary that could
+only be answered by reading its decompiled C code in the embedded Ghidra
+interface.</p>
+<p><img src="/HHC_2026/images/reversing_introduction_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. The Reversing Introduction challenge scene in the Grand
+Gallery, guarded by Poinsettia McMittens, with the diagnostic console
+and decompiler interface open.</p>
+<p>Step 1 called for a review of the binary's Strings tab, which
+contained the text "GCC: (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0",
+confirming the toolchain used to build it. Step 2 required loading
+main() in the Decompilation tab, shown in Figure 2, which printed a
+hardware diagnostic menu, read the user's choice with fgets(), converted
+it with atoi(), and passed it to a function named func_choice for
+processing.</p>
+<p><img src="/HHC_2026/images/reversing_introduction_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. Decompiled main() function, showing the diagnostic menu
+and the call to func_choice(local_14).</p>
+<p>Steps 3 through 5 focused on func_choice, decompiled in Figure 3. The
+function called a helper, func_math_operation, which simply returned
+param_1 % 0x2a (0x2a equals 42 in decimal), so the secret unlock value
+was 42: only an input that is an exact multiple of 42 produces a
+remainder of zero. When that remainder equaled zero, func_choice invoked
+func_debug(), a hidden routine not exposed on the main menu.</p>
+<p><img src="/HHC_2026/images/reversing_introduction_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. Decompiled func_choice() function, showing the
+modulo-42 check and the branch to func_debug().</p>
+<p>Steps 6 through 9 examined func_debug, decompiled in Figure 4, which
+presented its own hidden menu of "Information" and "Block Verification"
+options. Selecting option 2 called func_block_verification, shown in
+Figure 5. That function declared a 512-byte input buffer (local_28c) and
+a much smaller, 132-byte working buffer (local_8c). It read up to 512
+bytes of attacker-controlled data into the larger buffer with fgets()
+and then copied that data into the smaller buffer using strcpy(), a
+function that performs no bounds checking. Because the source data could
+be as large as 512 bytes while the destination buffer held only 132,
+this copy could overflow the destination buffer and corrupt adjacent
+stack memory, which answered the final questions: the unsafe function
+was strcpy, and the overflowed destination buffer was 132 bytes.</p>
+<p><img src="/HHC_2026/images/reversing_introduction_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. Decompiled func_debug() function, showing the hidden
+menu and the call to func_block_verification() on option 2.</p>
+<p><img src="/HHC_2026/images/reversing_introduction_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Decompiled func_block_verification() function, showing
+the 512-byte source buffer, the 132-byte destination buffer, and the
+unbounded strcpy() call between them.</p>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Step / Question</strong></th>
+<th><strong>Answer</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Step 1 - Program Purpose: Use the Strings tab to determine what
+system the program was compiled for.</td>
+<td>GCC: (Ubuntu 9.4.0-1ubuntu1~20.04.2) 9.4.0</td>
+</tr>
+<tr class="even">
+<td>Step 2 - Entry Point: In the decompiled main() function, which
+function processes the user's menu choice?</td>
+<td>func_choice</td>
+</tr>
+<tr class="odd">
+<td>Step 3 - Control Flow: Decompile func_choice and its helper
+function. What mathematical operation is performed on the input?</td>
+<td>param_1 % 0x2a (modulo 42)</td>
+</tr>
+<tr class="even">
+<td>Step 4 - Secret Number: What value does the program check the result
+against to grant access to the debug menu?</td>
+<td>42 (0x2a); input % 42 == 0 only when input is a multiple of 42, and
+42 % 42 = 0</td>
+</tr>
+<tr class="odd">
+<td>Step 5 - Debug Path: What function is called when the math operation
+returns 0?</td>
+<td>func_debug</td>
+</tr>
+<tr class="even">
+<td>Step 6 - Vulnerable Function: In func_debug, what function is called
+when menu option 2 ("Block Verification") is selected?</td>
+<td>func_block_verification</td>
+</tr>
+<tr class="odd">
+<td>Step 7 - Buffer Sizes: func_block_verification declares two
+character buffers. What is the size of the largest one?</td>
+<td>512 bytes (local_28c, filled via fgets)</td>
+</tr>
+<tr class="even">
+<td>Step 8 - Unsafe Function: Which string-handling function copies data
+without bounds checking, causing the overflow?</td>
+<td>strcpy</td>
+</tr>
+<tr class="odd">
+<td>Step 9 - The Vulnerability: strcpy() copies from the larger buffer
+into a smaller one. What is the size of the destination buffer?</td>
+<td>132 bytes (local_8c)</td>
+</tr>
+</tbody>
+</table>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This exercise illustrated a textbook stack-based buffer overflow
+(CWE-121/CWE-787), one of the most persistent vulnerability classes in
+native code. The flaw existed because func_block_verification copied
+data from a larger, attacker-sized buffer into a smaller, fixed-size
+buffer with strcpy(), a function that copies until it reaches a null
+terminator regardless of the destination's capacity. An attacker who
+could supply more than 132 bytes of input would overwrite adjacent stack
+memory, including saved registers and potentially the return address,
+which can lead to a crash or, with further work, arbitrary code
+execution.</p>
+<p>The reverse-engineering workflow used here, fingerprinting the
+toolchain from embedded strings, tracing control flow from the program's
+entry point, and following hidden menu paths to locate unsafe memory
+operations, mirrors the process a vulnerability researcher or malware
+analyst would use against an unknown binary. The underlying lesson for
+developers is to avoid unbounded copy functions like strcpy() entirely
+in favor of length-checked alternatives (such as strncpy(), snprintf(),
+or strlcpy()), to validate that source data cannot exceed a destination
+buffer's declared size before any copy occurs, and to build with
+stack-protection mechanisms such as stack canaries, ASLR, and
+non-executable stack pages so that an overflow of this kind is detected
+or contained rather than silently exploitable.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ghidra (web-based decompiler/analysis interface provided in-browser
+for the challenge)</td>
+<td>12.1.4</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/race_condition_mjd.html">Previous Objective: Race Condition</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Shared Responsibility Sorting
+Game</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/sql_injection_mjd.html">Previous Objective: SQL Injection</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: The Shared Responsibility Sorting
+Game</th>
+<th>Difficulty Level: 1/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Help Ribb Bonbowford on the Castle Approach guide the festival
+volunteers down Cloud Trail, and make sure every problem lands with the
+right owner.</p>
+</td>
+<td><img src="/HHC_2026/images/the_shared_responsibility_sorting_game_mjd_thumbnail.jpg" alt="The Shared Responsibility Sorting
+Game"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>Ribb Bonbowford's festival wagon needed to roll down Cloud Trail with
+every responsibility sorted to its correct owner before it could depart.
+Playing through the Shared Responsibility Sorting Game in an IaaS
+(Infrastructure as a Service) deployment scenario, each round presented
+a cloud security or operational responsibility, ranging from data
+classification and encryption to physical data center security and DDoS
+(distributed denial-of-service) mitigation, that had to be assigned to
+either the customer or the cloud service provider (CSP). All fifteen
+responsibilities encountered were sorted correctly, reinforcing that
+under IaaS the customer retains the OS, application, identity, and data
+layers while the CSP owns the physical and network infrastructure
+layers. The game concluded with a "Mission Accomplished" result showing
+12 turns played, 100% accuracy, and no incorrect decisions, completing
+the objective.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sort cloud responsibilities between customer and CSP across IaaS,
+PaaS, and SaaS deployment models</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A: knowledge/sorting puzzle, no adversarial technique</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The game opened on the Castle Approach with the objective banner and
+the festival wagon carrying locked, shielded, and keyed cargo boxes
+under a cloud icon, symbolizing the responsibilities to be sorted
+(Figures 1 and 2). Each subsequent round presented one responsibility to
+assign to either "you (the customer)" or "the CSP," and confirmed the
+correct assignment along with the underlying shared-responsibility rule,
+an execution-quality note, and the resulting time-to-market and
+team-health impact. The table below captures each item presented and the
+correct responsible party, as recorded in the round-by-round
+confirmation screens.</p>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Question (Item to Sort)</strong></th>
+<th><strong>Answer (Correct Responsibility)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data classification and deciding where data lives</td>
+<td>Customer. Correct in every deployment model: the customer always
+owns data classification decisions.</td>
+</tr>
+<tr class="even">
+<td>OS/runtime patching</td>
+<td>Customer in the deployment model presented (IaaS): the customer is
+responsible for patching the operating system and runtime.</td>
+</tr>
+<tr class="odd">
+<td>Application-layer security (e.g., SQL injection prevention)</td>
+<td>Customer. Application-layer security is the customer's
+responsibility under both IaaS and PaaS.</td>
+</tr>
+<tr class="even">
+<td>Configuring authentication policies such as multi-factor
+authentication (MFA)</td>
+<td>Customer. The CSP provides the MFA capability, but enabling and
+configuring it is always the customer's job.</td>
+</tr>
+<tr class="odd">
+<td>Physical security of data centers</td>
+<td>CSP. Physical security of the data center facility is 100% the cloud
+service provider's responsibility in every model.</td>
+</tr>
+<tr class="even">
+<td>Data encryption configuration</td>
+<td>Customer. Configuring encryption for data is the customer's
+responsibility under IaaS and PaaS.</td>
+</tr>
+<tr class="odd">
+<td>Network-level DDoS (distributed denial-of-service) mitigation</td>
+<td>CSP. The cloud service provider mitigates DDoS attacks at the
+infrastructure layer.</td>
+</tr>
+<tr class="even">
+<td>Identity and Access Management (IAM) configuration</td>
+<td>Customer. The CSP supplies the IAM tooling, but configuring it is
+always the customer's responsibility.</td>
+</tr>
+<tr class="odd">
+<td>Data and access configuration</td>
+<td>Customer. Data and access configuration is always the customer's
+responsibility, regardless of deployment model.</td>
+</tr>
+<tr class="even">
+<td>Network egress rules and data protection</td>
+<td>Customer. Egress rules and data protection fall to the customer
+under IaaS and PaaS.</td>
+</tr>
+<tr class="odd">
+<td>Enabling and configuring audit logging</td>
+<td>Customer. Turning on and configuring audit logging is always the
+customer's responsibility.</td>
+</tr>
+<tr class="even">
+<td>Container runtime management</td>
+<td>Customer under IaaS; the CSP manages the runtime under PaaS/SaaS. In
+this round's IaaS context, the customer was responsible.</td>
+</tr>
+<tr class="odd">
+<td>OS patching responsibility by deployment model</td>
+<td>Customer under IaaS (the customer owns the OS layer); the CSP
+handles OS patching under PaaS/SaaS.</td>
+</tr>
+<tr class="even">
+<td>Compliance and governance over data and operations</td>
+<td>Customer. Compliance and governance responsibility always remains
+with the customer.</td>
+</tr>
+<tr class="odd">
+<td>Endpoint security and client-side device management</td>
+<td>Customer. The CSP does not manage employee endpoint devices, so this
+responsibility always sits with the customer.</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/HHC_2026/images/the_shared_responsibility_sorting_game_mjd_figure1.jpg"/></p>
+<p><em>Figure: Correct assignment (data classification is always the
+customer's responsibility).</em></p>
+<p><img src="/HHC_2026/images/the_shared_responsibility_sorting_game_mjd_figure2.jpg"/></p>
+<p><em>Figure: Correct assignment (OS patching is the customer's job
+under IaaS; the CSP handles it under PaaS/SaaS).</em></p>
+<p><img src="/HHC_2026/images/the_shared_responsibility_sorting_game_mjd_figure3.jpg"/></p>
+<p><em>Figure: Final mission report (12 turns played, 100% accuracy, 0
+incorrect decisions, deployment model IaaS).</em></p>
+<p>After fifteen rounds of correctly sorted responsibilities, the
+wagon's mission report confirmed success: 12 turns played, 12 correct
+decisions, 0 incorrect decisions, 100% accuracy, a final budget of $530,
+and 84% final team health, completing the Shared Responsibility Sorting
+Game objective.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>This objective tested understanding of the cloud shared
+responsibility model, the framework that divides security and
+operational obligations between a CSP and its customers. Under every
+deployment model, the CSP is responsible for the security "of" the
+cloud: physical data center security and the underlying network
+infrastructure used for broad protections such as DDoS mitigation. The
+customer is always responsible for the security "in" the cloud: data
+classification, encryption configuration, identity and access management
+(IAM), authentication policies such as MFA (multi-factor
+authentication), application-layer security, network egress and data
+protection rules, audit logging, compliance and governance, and
+endpoint/device security. Between these two fixed ends, the split for
+infrastructure-level controls such as OS/runtime patching and container
+runtime management shifts with the deployment model: under IaaS the
+customer manages the operating system and runtime, while under PaaS and
+SaaS the CSP absorbs that layer as it takes on more of the managed
+stack.</p>
+<p>Misunderstanding this division is a common root cause of real-world
+cloud breaches, for example assuming a CSP's infrastructure-level DDoS
+protection also covers misconfigured customer-side IAM policies or
+unencrypted customer data. The exercise reinforced that no matter how
+much a CSP manages, the customer is never relieved of responsibility for
+its own data, identities, and access configuration.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web browser (Google Chrome)</td>
+<td>159.0.8154.112</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/sql_injection_mjd.html">Previous Objective: SQL Injection</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SARIF</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/dtmf_mjd.html">Previous Objective: DTMF</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: SARIF</th>
+<th>Difficulty Level: 1/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Help Wunorse Openslae on the Castle Approach clean up the gift
+registry's security scan: every finding properly fixed, not just
+hidden.</p>
+</td>
+<td><img src="/HHC_2026/images/sarif_mjd_thumbnail.jpg" alt="SARIF"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This objective required Wunorse Openslae to triage and remediate the
+findings of a Static Analysis Results Interchange Format (SARIF) scan
+run against the North Pole Gift Registry's Python source code,
+registry.py. The embedded code scanner surfaced three Error-severity
+findings: a hardcoded credential, a SQL injection vulnerability, and an
+OS command injection vulnerability, each with a description, an affected
+line number, and a suggested remediation. Each finding was addressed in
+turn by replacing the vulnerable pattern with the scanner's recommended
+secure alternative: loading the secret key from an environment variable,
+switching to a parameterized SQL query, and replacing a shell-invoking
+call with direct file I/O. After the corrected code was resubmitted, the
+scanner confirmed that all three vulnerabilities had been fixed and the
+Gift Registry was cleared for deployment.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique ID</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Interpreting SARIF static analysis findings and remediating
+hardcoded credentials, SQL injection, and OS command injection in source
+code</td>
+<td>N/A: defensive/tooling-based objective</td>
+<td>N/A</td>
+<td>N/A: tooling/puzzle-based objective; no offensive technique was
+executed</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The challenge presented registry.py, a small Python module belonging
+to the North Pole Gift Registry system, alongside a code-scanner panel
+that listed SARIF findings one at a time. Each finding carried a rule
+identifier, a severity level, a short title, the affected file and line
+number, a description of the weakness and a suggested fix, and a link to
+the related Common Weakness Enumeration (CWE) reference. The task was to
+edit the source file so that every finding was genuinely resolved rather
+than merely suppressed, then resubmit it for re-scanning.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. First SARIF finding, CCC-001 HardcodedCredentials,
+flagging a hardcoded secret key literal in registry.py.</p>
+<p>The first finding, CCC-001 (HardcodedCredentials), identified that
+the variable SECRET_KEY was assigned the literal string value
+"santaIsReal2024!" directly in the source code. The scanner warned that
+if the repository were ever shared or its history inspected, the secret
+would be exposed, and it recommended loading the value from an
+environment variable instead.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. Vulnerable configuration block showing the hardcoded
+SECRET_KEY string literal.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. Corrected configuration block retrieving SECRET_KEY via
+os.environ.get('SECRET_KEY').</p>
+<p>The fix replaced the hardcoded string with a call to
+os.environ.get('SECRET_KEY'), so the secret is supplied by the runtime
+environment rather than stored in the source code.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. Second SARIF finding, CCC-002 SQLInjection, flagging an
+f-string-built SQL query in find_gifts_for().</p>
+<p>The second finding, CCC-002 (SQLInjection), flagged the
+find_gifts_for() function for building its SQL query with an f-string
+that embedded the recipient parameter directly, which the scanner noted
+would allow an input such as ‘ OR ‘1’=‘1 to return all rows. The
+recommended fix was to use a parameterized query instead:</p>
+<p>def find_gifts_for(conn, recipient):</p>
+<p>return conn.execute(</p>
+<p>"SELECT gift_name, sender FROM gifts WHERE recipient = ?",</p>
+<p>(recipient,)</p>
+<p>).fetchall()</p>
+<p>Passing recipient as a bound parameter rather than interpolating it
+into the SQL string prevents SQL injection, because the database driver
+treats the value strictly as data, never as part of the query's
+structure.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure5.jpg"/></p>
+<p class="figure-caption">Figure 5. Third SARIF finding, CCC-003 OSCommandInjection,
+flagging log_delivery()'s use of os.system().</p>
+<p>The third finding, CCC-003 (OSCommandInjection), identified that
+log_delivery() passed a user-controlled location string directly to
+os.system(), which the scanner noted would let an input such as
+"Lapland; rm -rf /" execute an injected shell command. The recommended
+fix replaced the shell call with direct Python file I/O:</p>
+<p>def log_delivery(location):</p>
+<p>"""Append a delivery location to the sleigh flight log."""</p>
+<p>with open("/var/log/sleigh.log", "a") as log_file:</p>
+<p>log_file.write(f"Delivered to: {location}\n")</p>
+<p>This removes the command-injection vulnerability because the location
+string is written directly to the log file and is never interpreted by a
+shell.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure6.jpg"/></p>
+<p class="figure-caption">Figure 6. Fully remediated registry.py, with the
+environment-sourced secret key, parameterized SQL query, and shell-free
+file logging all in place.</p>
+<p>With all three corrections applied, the file was resubmitted to the
+scanner. It reported that all three vulnerabilities had been fixed and
+that the Gift Registry was cleared for deployment, completing the
+objective.</p>
+<p><img src="/HHC_2026/images/sarif_mjd_figure7.jpg"/></p>
+<p class="figure-caption">Figure 7. Challenge-complete confirmation: all three
+vulnerabilities fixed and the Gift Registry cleared for
+deployment.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>Although this objective involved no offensive technique, the three
+weaknesses it modeled are common, high-impact classes of real-world
+vulnerabilities. Hardcoded credentials embedded in source code are
+exposed to anyone with repository access, including through version
+control history, and should instead be supplied through environment
+variables or a dedicated secrets manager. SQL injection arises whenever
+user-controlled input is concatenated or interpolated into a query
+string rather than passed as a bound parameter, allowing an attacker to
+alter the query's logic and read, modify, or delete arbitrary data;
+parameterized queries (prepared statements) close this gap by keeping
+code and data strictly separate. OS command injection arises when
+user-controlled data is passed to a function such as os.system() that
+invokes a shell, allowing shell metacharacters to inject additional
+commands; replacing shell invocation with direct file I/O or with
+subprocess calls that pass arguments as a list, never as a concatenated
+string, eliminates the attack surface entirely.</p>
+<p>Beyond the specific fixes, the objective exercised the broader skill
+of reading and acting on static analysis tooling output in the SARIF
+format: correlating a finding's rule identifier, severity, file and line
+location, and suggested remediation with the actual source code, and
+verifying that a fix addresses the root cause rather than merely
+silencing the scanner. This mirrors the role static application security
+testing (SAST) tools play in a mature software development lifecycle,
+where triaging and remediating findings before deployment is a routine
+defensive practice.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/dtmf_mjd.html">Previous Objective: DTMF</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Race Condition</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_hack_hero_mjd.html">Previous Objective: Holiday Hack Hero</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: Race Condition</th>
+<th>Difficulty Level: 2/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>A decrypt binary enforced an allow-list restricting decryption to
+file1.enc through file4.enc. The goal was to exploit a race condition to
+get file5.enc, which was not on the allow-list, decrypted
+anyway.</p>
+</td>
+<td><img src="/HHC_2026/images/race_condition_mjd_thumbnail.jpg" alt="Race Condition"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This objective presented a decrypt binary that enforced an allow-list
+limiting decryption to four named ciphertext files, while a fifth file,
+file5.enc, was withheld from legitimate use. Static analysis of the
+binary's embedded strings and live monitoring of its working directory
+during execution revealed that decrypt wrote a transient file, meta.txt,
+recording the validated filename and a hash, then deleted it after a
+second, unguarded read used to drive the actual decryption. Because that
+second read trusted meta.txt rather than re-checking the original
+allow-list, and because the accompanying hash was simply sha256 of the
+filename and therefore reproducible, the allow-list could be bypassed by
+overwriting meta.txt with an attacker-chosen, self-consistent filename
+and hash during the brief window before the binary consumed it. A bash
+script was written to launch decrypt against an allowed file, tight-poll
+for meta.txt's appearance, and overwrite it with file5.enc's details the
+instant it appeared, repeating the race until it succeeded. The exploit
+ultimately won the race and caused decrypt to process file5.enc despite
+it never being on the allow-list.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Monitored the decrypt binary's working directory during execution to
+detect the transient meta.txt file used as an internal authorization
+record.</td>
+<td>Discovery</td>
+<td>T1083</td>
+<td>File and Directory Discovery</td>
+</tr>
+<tr class="even">
+<td>Overwrote meta.txt with a self-consistent file=file5.enc / hash
+value in the brief window between the binary writing and re-reading it,
+bypassing the filename allow-list check.</td>
+<td>Privilege Escalation</td>
+<td>T1068</td>
+<td>Exploitation for Privilege Escalation</td>
+</tr>
+<tr class="odd">
+<td>Scripted a tight polling loop to repeatedly race the check-to-use
+window until the overwrite landed and file5.enc was decrypted.</td>
+<td>Execution</td>
+<td>T1059.004</td>
+<td>Command and Scripting Interpreter: Unix Shell</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The first step was reconnaissance against the decrypt binary itself.
+Because no source code was available, decrypt was confirmed to be an ELF
+executable and its embedded strings were extracted. This surfaced format
+strings resembling file=%s and hash=%s, along with the four allowed
+filenames (file1.enc through file4.enc), suggesting an internal logging
+or record-keeping mechanism tied to those values.</p>
+<p>Next, the invocation syntax was established by running ./decrypt
+file1.enc directly. This run exhibited a visible multi-second delay
+between a "Decrypting..." message and the decrypted output, indicating a
+processing window that might be exploitable.</p>
+<p>Several attempts were made to race the ciphertext files themselves,
+including swapping file contents and swapping symlinks mid-run. These
+attempts consistently produced garbled or suppressed output and were
+ruled out as the real attack surface. This phase also revealed that
+file1.enc through file4.enc were each 48 bytes while file5.enc was only
+16 bytes, which explained some of the suppressed results but was not, by
+itself, the vulnerability.</p>
+<p>The breakthrough came from monitoring the working directory while
+decrypt was running, using a small helper script that polled for the
+file's appearance and printed its contents the moment it was seen:</p>
+<p>#!/bin/bash<br/>
+<br/>
+./decrypt file2.enc &amp;<br/>
+PID=$!<br/>
+SEEN=0<br/>
+<br/>
+while kill -0 "$PID" 2&gt;/dev/null; do<br/>
+if [ -f meta.txt ] &amp;&amp; [ "$SEEN" -eq 0 ]; then<br/>
+echo<br/>
+echo "===== meta.txt detected at $(date '+%H:%M:%S.%3N') ====="<br/>
+cat meta.txt<br/>
+echo<br/>
+echo "===== end meta.txt ====="<br/>
+SEEN=1<br/>
+fi<br/>
+sleep 0.01<br/>
+done<br/>
+<br/>
+wait "$PID"</p>
+<p><em>Exhibit 1: Monitoring script output showing the transient
+meta.txt file captured mid-run, containing file=file1.enc and a sha256
+hash of that filename.</em></p>
+<p><img src="/HHC_2026/images/race_condition_mjd_figure1.jpg"/></p>
+<p><em>Exhibit 2: meta.txt detected at 21:48:20.993, showing
+file=file1.enc and a sha256sum-style hash field.</em></p>
+<p>This script confirmed that decrypt wrote a transient file, meta.txt,
+to its working directory during execution and deleted it before
+finishing. The file's two fields, file= and hash=, recorded the
+validated filename and what appeared to be an integrity value.
+Critically, computing sha256 of the filename string itself reproduced
+the hash exactly, confirming that the hash was not a content hash or a
+secret value, but a trivially reproducible function of the filename
+alone.</p>
+<p>Analysis of this behavior identified the actual vulnerability:
+decrypt performed its allow-list check correctly against the requested
+filename, then wrote the result of that check to meta.txt, and in a
+later, separate step re-read meta.txt to determine which file to
+actually decrypt, without re-validating that value against the original
+allow-list. Because meta.txt existed on disk, readable and writable, for
+a short window between being written and being deleted, an attacker with
+local filesystem access could overwrite its file= field during that
+window and redirect the decryption target, as long as the accompanying
+hash field was recomputed to match the new filename.</p>
+<p>A working exploit script was built around this
+time-of-check-to-time-of-use (TOCTOU) gap:</p>
+<p>#!/bin/bash<br/>
+<br/>
+TARGET_HASH=$(echo -n "file5.enc" | sha256sum | awk '{print $1}')<br/>
+echo "Target hash for file5.enc: $TARGET_HASH"<br/>
+<br/>
+for attempt in $(seq 1 1000); do<br/>
+./decrypt file1.enc &gt; /tmp/meta_out.txt 2&gt;&amp;1 &amp;<br/>
+PID=$!<br/>
+<br/>
+while kill -0 "$PID" 2&gt;/dev/null; do<br/>
+if [ -f meta.txt ]; then<br/>
+printf 'file=file5.enc\nhash=%s\n' "$TARGET_HASH" &gt; meta.txt<br/>
+fi<br/>
+done<br/>
+<br/>
+wait "$PID" 2&gt;/dev/null<br/>
+<br/>
+if ! grep -q "Peppermint packet logs" /tmp/meta_out.txt; then<br/>
+echo "=== Attempt $attempt: DIFFERENT OUTPUT ==="<br/>
+cat /tmp/meta_out.txt<br/>
+break<br/>
+fi<br/>
+done<br/>
+<br/>
+echo "Scan complete."</p>
+<p><em>Exhibit 3: Race-condition exploit script that redirects decrypt
+from the allowed file1.enc to the disallowed file5.enc.</em></p>
+<p>The script's approach was deliberately tuned to maximize the odds of
+winning the race on each attempt. It launched ./decrypt file1.enc, a
+legitimately allowed file, in the background so the program would pass
+its initial allow-list check. It then tight-polled for meta.txt's
+appearance using bash's built-in [ -f ] test, avoiding the fork/exec
+overhead of an external command like test or stat. The instant meta.txt
+appeared, the script overwrote it using printf, again a bash builtin,
+rather than sed or cp, to minimize the latency between detecting the
+file and replacing it. The overwritten content substituted
+file=file5.enc together with a hash field recomputed as
+sha256("file5.enc"), so the replacement remained self-consistent and
+would pass any integrity check decrypt performed on meta.txt's own
+contents. Because the race was not guaranteed to land on any single
+attempt, the whole sequence was wrapped in a loop of up to 1,000
+attempts, exiting as soon as decrypt's output stopped matching the known
+"allowed file" signature (the string "Peppermint packet logs"), which
+indicated that file5.enc had been decrypted instead.</p>
+<p>Running this script against the target eventually won the race: on
+one of the iterations, decrypt's second read of meta.txt picked up the
+overwritten file=file5.enc value before the file was deleted, and the
+program decrypted file5.enc despite it never appearing on the
+compiled-in allow-list, completing the objective.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The core weakness in decrypt was that it treated a file it had itself
+written to disk, meta.txt, as a trustworthy record of a decision it had
+already made, rather than re-verifying that decision at the moment it
+was acted upon. The program's allow-list check was correct in isolation,
+but persisting the result of that check to a world-writable location and
+re-reading it later introduced a gap between the time of check and the
+time of use (TOCTOU). Any process with filesystem access during that gap
+could observe and overwrite the record, and because the "integrity"
+value protecting it (a hash of the filename, not of any secret or of the
+file's content) was independently and trivially recomputable, it
+provided no real authenticity guarantee at all.</p>
+<p>This pattern generalizes well beyond this one binary: whenever a
+privilege or authorization decision is cached, logged, or staged to
+disk, an environment variable, a configuration value, or anywhere else,
+and then read back later instead of being re-checked, an attacker with
+enough local access and enough attempts can eventually win the race and
+substitute their own value. Reliable mitigation does not come from
+shrinking the race window, using a stronger hash, or adding more
+frequent re-checks, since none of these eliminate the gap, only narrow
+it. The durable fix is to remove the gap entirely: validate and consume
+the same data in a single atomic operation, for example by holding open
+file descriptor or in-memory state from the moment of validation through
+the moment of use rather than re-opening a path by name, using file
+locking or atomic rename operations where a transient artifact is
+unavoidable, and designing any such intermediate record to be unwritable
+by anything other than the validating process itself, such as through
+restrictive permissions or an append-only, cryptographically signed log
+rather than a freely editable text file.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bash</td>
+<td>5.3</td>
+</tr>
+<tr class="even">
+<td>sha256sum (coreutils)</td>
+<td>9.13</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/holiday_hack_hero_mjd.html">Previous Objective: Holiday Hack Hero</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

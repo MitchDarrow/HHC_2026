@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NemetwIISt: Security Desk</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/nemetwiist_mjd.html">Previous Objective: NemetwIISt</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: NemetwIISt: Security Desk</th>
+<th>Difficulty Level: Unrated Bonus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Chris Davis on the Castle Approach says the NemetwIISt break-in left
+a trail all over the store's logs. Open the Security Desk, work the case
+file, and show exactly how the store got hit.</p>
+</td>
+<td><img src="/HHC_2026/images/nemetwiist_security_desk_mjd_thumbnail.jpg" alt="NemetwIISt: Security Desk"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This bonus objective tasked the player with acting as the NemetwIISt
+SOC's incoming analyst, reconstructing a prior security incident (case
+TW-1212) from six pieces of evidence tied to host TWIISt-WEB01. Working
+through the Security Desk's case file and Blue-Team Training &amp;
+Q&amp;A portal, five questions were answered using the provided access
+log and host evidence: the source IP address responsible for the breach,
+the CVE exploited, the directory the attacker's injected code read from,
+the file name of the ASP.NET assembly the exploit compiled on disk, and
+the single web.config attribute whose absence allowed the attack to
+succeed even without the underlying patch applied. All five answers were
+submitted and confirmed, closing the case.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exploited a known vulnerability in a public-facing web application
+to achieve remote code execution</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="even">
+<td>Obtained code execution on the host via a dynamically compiled,
+attacker-supplied ASP.NET page</td>
+<td>Execution</td>
+<td>T1059</td>
+<td>Command and Scripting Interpreter</td>
+</tr>
+<tr class="odd">
+<td>Enumerated and read the contents of a local directory containing
+sensitive application data</td>
+<td>Discovery</td>
+<td>T1083</td>
+<td>File and Directory Discovery</td>
+</tr>
+<tr class="even">
+<td>Returned the collected files directly in the HTTP response used to
+deliver the exploit</td>
+<td>Exfiltration</td>
+<td>T1041</td>
+<td>Exfiltration Over C2 Channel</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The Security Desk opened case file TW-1212, a closed SOC incident on
+host TWIISt-WEB01 covering the incident window of December 12, 2026 UTC,
+with six pieces of supporting evidence and five questions required to
+close the case.</p>
+<p><img src="/HHC_2026/images/nemetwiist_security_desk_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. Security Desk case file TW-1212, opened on host
+TWIISt-WEB01.</p>
+<p>Reviewing the provided web server access log, a single source IP
+address, 203.0.113.77, was identified as the one that actually retrieved
+the coupon archive; several other visitors were recorded probing the
+server that day without success.</p>
+<p>The successful request's path carried a heavily encoded payload.
+Decoding its percent-encoding and embedded Unicode escape sequences
+revealed a crafted request exploiting CVE-2026-142748, publicly
+disclosed as “NemesIIS,” a critical, unauthenticated remote code
+execution vulnerability affecting classic ASP.NET applications on
+unpatched versions of the .NET Framework under IIS.</p>
+<p>Continuing to decode the request's injected payload showed that the
+attacker's code enumerated and streamed back every file in
+C:\ProgramData\TwIISt\, the directory holding the store's coupon
+archive.</p>
+<p>Classic ASP.NET compiles dynamically generated page code into an
+assembly on disk under the Temporary ASP.NET Files directory, named
+App_Web_&lt;random8hex&gt;.dll. Correlating the malicious request's
+timestamp against the host's file system evidence identified the
+specific file produced by this exploit as App_Web_fch36zk3.dll.</p>
+<p>Finally, the store's web.config was compared against Microsoft's
+guidance for the vulnerability. Its &lt;httpRuntime&gt; element was
+missing the targetFramework attribute; setting this to 4.6.2 or later
+enforces stricter request-path handling and would have blocked the
+exploit outright, independent of whether the underlying security patch
+had been applied.</p>
+<p>All five answers were submitted to the case file and confirmed
+correct, closing case TW-1212.</p>
+<p><img src="/HHC_2026/images/nemetwiist_security_desk_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. All five case file questions confirmed, closing case
+TW-1212.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The core issue exploited in this objective was a critical,
+unauthenticated remote code execution vulnerability, publicly tracked as
+CVE-2026-142748 (“NemesIIS”), affecting classic ASP.NET applications
+running on unpatched versions of the .NET Framework under IIS. Microsoft
+rated it CVSS 9.8 and released a fix on December 8, 2026; it has since
+been observed under active, widespread exploitation in the wild,
+including by a self-propagating worm. The presence of this flaw in the
+environment reflects a patch management gap: a security update
+addressing a critical, pre-authentication RCE had not been applied.</p>
+<p>A secondary risk compounded the impact once code execution was
+achieved. A sensitive value (the coupon archive) was stored in a
+directory reachable by the compromised application, rather than in a
+location isolated from the web application's own file system access.
+Once an attacker gains any level of code execution on a host, data
+stored alongside or near application files is easily collected and
+returned to the attacker through the same channel used to deliver the
+exploit.</p>
+<p>Together, these point to two remediation priorities. First, maintain
+current patch levels for the .NET Framework and IIS, particularly for
+internet facing hosts, since this vulnerability requires no
+authentication and only a single crafted request. Second, configure the
+&lt;httpRuntime targetFramework&gt; attribute to 4.6.2 or later; this
+enforces stricter request-path handling and provides defense in depth
+against this vulnerability class even in environments where patching is
+delayed.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CyberChef (URL and Unicode escape decoding)</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>Public vendor security research (CVE-2026-142748 advisories)</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/nemetwiist_mjd.html">Previous Objective: NemetwIISt</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>

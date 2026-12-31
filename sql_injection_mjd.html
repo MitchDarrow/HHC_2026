@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SQL Injection</title>
+    <link rel="stylesheet" href="/HHC_2026/assets/css/style.css">
+  </head>
+  <body>
+    <header class="page-header" role="banner">
+      <img src="/HHC_2026/images/berrydunn-logo-horizontal-inverted-rgb.svg" alt="BerryDunn Logo" width=600 Height=102>
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/sarif_mjd.html">Previous Objective: SARIF</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <table class="quest-table">
+<thead>
+<tr>
+<th>Objective: SQL Injection</th>
+<th>Difficulty Level: 5/5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<p>Sparkle Redberry in the Antechamber is helping Angel and Tinsel, who
+are locked out of the North Pole Task Tracker. Help them get back in and
+recover both to-do lists.</p>
+</td>
+<td><img src="/HHC_2026/images/sql_injection_mjd_thumbnail.jpg" alt="SQL Injection"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Solution Overview</h2>
+<p>This objective required recovering access to two locked-out accounts
+on the North Pole Task Tracker web application. The sign-up form's
+username-availability check was used to confirm which of a hinted list
+of names already had accounts. A classic SQL injection payload submitted
+in the login form's password field then bypassed authentication
+entirely, granting access to a task list without a valid password. A
+second injection payload, submitted through the application's task
+search field, caused the backend query to return every task record in
+the database rather than only those belonging to the logged-in user,
+exposing a hidden task belonging to another account that contained the
+event flag.</p>
+
+<h2>Mitre ATT&CK Mapping</h2><table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Activity</strong></th>
+<th><strong>Primary Tactic</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Identifier (ID)</strong></th>
+<th><strong>MITRE ATT&amp;CK Technique Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Enumerated valid usernames via the sign-up form's "username taken"
+response</td>
+<td>Reconnaissance</td>
+<td>T1589.003</td>
+<td>Gather Victim Identity Information: Employee Names</td>
+</tr>
+<tr class="even">
+<td>Submitted a crafted ' OR '1'='1 string in the login form to bypass
+authentication</td>
+<td>Initial Access</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+<tr class="odd">
+<td>Submitted a crafted ' OR '1 string in the task search field to dump
+another user's hidden task records</td>
+<td>Exfiltration / Collection</td>
+<td>T1190</td>
+<td>Exploit Public-Facing Application</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Detailed Solution</h2>
+<details>
+<summary>Click to expand</summary>
+<p>The North Pole Task Tracker presented a simple login page for
+existing accounts (Figure 1).</p>
+<p><img src="/HHC_2026/images/sql_injection_mjd_figure1.jpg"/></p>
+<p class="figure-caption">Figure 1. North Pole Task Tracker login page.</p>
+<p>The application's sign-up page was in a closed beta and required an
+invite code, but it still revealed whether a chosen username was already
+registered. Sparkle Redberry provided a hint list of candidate usernames
+(jewel, noel, tinsel, sparkle, ribbbon, jingle, garland, piney, tangle,
+chimney, morcel, angel, poinsettia, wunorse, santa, pepper, and james)
+to try against the sign-up form. Submitting the username "angel"
+returned the message "Sorry that username has already been taken,"
+confirming that an account with that name existed (Figure 2).</p>
+<p><img src="/HHC_2026/images/sql_injection_mjd_figure2.jpg"/></p>
+<p class="figure-caption">Figure 2. The sign-up form confirms that the username "angel" is
+already registered, enumerating a valid account without needing an
+invite code.</p>
+<p>With a confirmed valid username in hand, the login form was tested
+for a SQL injection vulnerability. Entering the payload <em>' OR
+'1'='1</em> caused the backend authentication query to always evaluate
+as true, logging in successfully without knowledge of the actual
+password. This returned a personal to-do list page containing three
+visible tasks (Figure 3).</p>
+<p><img src="/HHC_2026/images/sql_injection_mjd_figure3.jpg"/></p>
+<p class="figure-caption">Figure 3. After bypassing the login form with the ' OR '1'='1
+payload, the account's North Pole TODO List page loads with a search box
+and three visible tasks.</p>
+<p>The to-do list page included a "Search tasks" field, which was also
+tested for injection. Submitting the shorter payload <em>' OR '1</em>
+against the search field caused the underlying query to disregard its
+intended filter conditions and return every task record stored in the
+database, rather than only the tasks belonging to the current account.
+The expanded result set included tasks belonging to other users, among
+them an entry labeled "URGENT before Christmas Eve -- confirm delivery,"
+which contained the event flag in the form HHC{...} (Figure 4). This
+confirmed that the search feature was also vulnerable to SQL injection
+and that it exposed data across account boundaries.</p>
+<p><img src="/HHC_2026/images/sql_injection_mjd_figure4.jpg"/></p>
+<p class="figure-caption">Figure 4. Submitting ' OR '1 in the task search box returns tasks
+belonging to other accounts, including an urgent task containing the
+event flag.</p>
+</details>
+
+<h2>Security Risk Review</h2>
+<p>The North Pole Task Tracker built its login and search queries by
+concatenating user-supplied input directly into SQL statements rather
+than treating that input as data. This allowed a crafted string such as
+' OR '1'='1 to alter the logic of the login query so that it matched
+every row in the users table, and allowed a similar string in the search
+field to override the filter that was supposed to scope results to the
+logged-in user's own records. Because the application also leaked
+account-existence information through its sign-up form, an attacker was
+able to combine username enumeration with authentication bypass and data
+exposure to fully compromise another user's account and view data
+belonging to unrelated users.</p>
+<p>The recommended mitigation is to use parameterized queries or
+prepared statements for all database access, so that user input is
+always bound as data and can never change the structure of a SQL
+statement, regardless of what characters it contains. Server-side
+authorization checks should also independently enforce that a search or
+list operation can only return records owned by the authenticated user,
+rather than relying on query logic alone. Finally, the sign-up form's
+"username already taken" response should be made generic or
+rate-limited, since even without a working injection it allowed an
+attacker to enumerate valid accounts to target.</p>
+
+<h2>Tools Reference</h2>
+<table class="quest-table">
+
+<thead>
+<tr class="header">
+<th><strong>Tools Used</strong></th>
+<th><strong>Tool Version</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Web browser (Google Chrome)</td>
+<td>159.0.8154.112</td>
+</tr>
+<tr class="even">
+<td>Manual SQL injection payloads</td>
+<td>N/A (manual technique)</td>
+</tr>
+</tbody>
+</table>
+
+      <footer class="site-footer">
+      <div class="page-navigation">
+<table>
+<thead>
+<tr>
+<th><a href="/HHC_2026/sarif_mjd.html">Previous Objective: SARIF</a></th>
+<th><a href="/HHC_2026/index.html">Table of Contents</a></th>
+<th><a href="/HHC_2026/about_berrydunn.html">About BerryDunn</a></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+      </footer>
+    </main>
+  </body>
+</html>
