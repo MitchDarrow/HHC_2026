@@ -6,7 +6,7 @@ nav: |
   <thead>
   <tr>
   <th></th>
-  <th><a href="/HHC_2025/index.html">Table of Contents</a></th>
+  <th><a href="/HHC_2026/index.html">Table of Contents</a></th>
   <th></th>
   </tr>
   </thead>
@@ -16,7 +16,7 @@ nav: |
 ---
 
 <p>
-<img src="/HHC_2025/images/kodi_berube.png" alt="Image of Kodi Berube">
+<img src="/HHC_2026/images/kodi_berube.png" alt="Image of Kodi Berube">
 <br>
 <h2>Kodi Donat Gosselin Berube</h2>
 <br>
@@ -41,7 +41,7 @@ nav: |
 Kodi is a consultant in BerryDunn’s Government Assurance Practice group. He provides support with all aspects of projects including planning, analysis, and reporting. He has 5 years of experience with his first full time career starting with BerryDunn where he thrives in a learning environment and provides a helping hand in areas, specifically with administrative analysis and professional reporting.<br>
 </p>
 <p>
-<strong>Certifications:</strong> Associate Certified Information System Security Professional (CISSP), Microsoft Certified Cloud Administrator Associate
+<strong>Certifications:</strong> Certified Information System Security Professional (CISSP), Microsoft Certified Cloud Administrator Associate
 <br>
 </p>
 <p>
