@@ -5,7 +5,7 @@ nav: |
   <table>
   <thead>
   <tr>
-  <th><a href="/HHC_2025/index.html">Table of Contents</a></th>
+  <th><a href="/HHC_2026/index.html">Table of Contents</a></th>
   </tr>
   </thead>
   <tbody>
@@ -22,6 +22,6 @@ nav: |
 <br>
 </p>
 <p>
- <img src="/HHC_2025/images/aboutberrydunn.jpg" alt="BerryDunn Logo">
+ <img src="/HHC_2026/images/aboutberrydunn.jpg" alt="BerryDunn Logo">
 <br>
 </p>
